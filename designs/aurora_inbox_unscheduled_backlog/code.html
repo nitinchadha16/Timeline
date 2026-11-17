@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary": "#003640", "on-primary-fixed-variant": "#5516be", "inverse-on-surface": "#2c3039", "on-primary": "#3c0091", "surface-container-lowest": "#0a0e16", "on-tertiary-fixed": "#002113", "tertiary-fixed": "#6ffbbe", "primary-container": "#a078ff", "surface-tint": "#d0bcff", "surface-container": "#1c2028", "on-secondary-fixed": "#001f26", "inverse-primary": "#6d3bd7", "tertiary": "#4edea3", "on-background": "#dfe2ee", "on-primary-container": "#340080", "on-error": "#690005", "outline-variant": "#494454", "on-surface-variant": "#cbc3d7", "surface-bright": "#353942", "secondary-fixed": "#acedff", "on-tertiary": "#003824", "on-error-container": "#ffdad6", "secondary-container": "#03b5d3", "on-tertiary-container": "#00311f", "surface-container-high": "#262a33", "error": "#ffb4ab", "on-surface": "#dfe2ee", "background": "#0f131c", "secondary": "#4cd7f6", "surface": "#0f131c", "tertiary-fixed-dim": "#4edea3", "on-tertiary-fixed-variant": "#005236", "surface-variant": "#31353e", "outline": "#958ea0", "on-secondary-fixed-variant": "#004e5c", "on-primary-fixed": "#23005c", "on-secondary-container": "#00424e", "surface-container-low": "#181c24", "primary-fixed-dim": "#d0bcff", "primary-fixed": "#e9ddff", "primary": "#d0bcff", "error-container": "#93000a", "inverse-surface": "#dfe2ee", "tertiary-container": "#00a572", "surface-container-highest": "#31353e", "surface-dim": "#0f131c", "secondary-fixed-dim": "#4cd7f6" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "margin": "1.25rem", "space-2xl": "3rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xl": "2rem", "gutter-sm": "0.75rem", "margin-sm": "1rem", "space-xs": "0.25rem", "space-lg": "1.5rem" }, "fontFamily": { "label-sm": ["Manrope"], "headline-sm": ["Space Grotesk"], "display-lg": ["Space Grotesk"], "display-lg-mobile": ["Space Grotesk"], "body-lg": ["Manrope"], "headline-md": ["Space Grotesk"], "body-md": ["Manrope"], "label-md": ["Manrope"], "mono-metric": ["Space Grotesk"], "label-lg": ["Manrope"], "body-sm": ["Manrope"], "headline-lg": ["Space Grotesk"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "mono-metric": ["14px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } };</script><style>@layer base { html, body { width: 100vw; min-height: 100vh; margin: 0; padding: 0; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_10px_rgba(76,215,246,0.8)]"></div><span class="font-headline-md text-headline-md tracking-tight text-on-surface">Timeline</span></div><div class="flex items-center gap-space-sm"><button aria-label="Search" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/40 transition-colors"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-32 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Dynamic Atmospheric Glow Underlay (Self-contained) -->
+<div class="relative w-full overflow-hidden px-margin pt-2">
+<div class="pointer-events-none absolute -top-12 -left-10 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
+<div class="pointer-events-none absolute top-20 -right-12 w-64 h-64 bg-secondary/10 rounded-full blur-3xl"></div>
+<!-- Header Stats & Quick Metric Deck -->
+<div class="relative flex items-center justify-between py-space-xs">
+<div class="flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Inbox</span>
+<div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high/80 backdrop-blur-md shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse shadow-[0_0_8px_rgba(76,215,246,0.9)]"></span>
+<span class="font-label-sm text-label-sm text-secondary tracking-wide uppercase" id="unassignedCount">12 Unscheduled</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Sort and Filter Options" class="w-10 h-10 rounded-full bg-surface-container/70 backdrop-blur-md flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+<button aria-label="Batch Select" class="w-10 h-10 rounded-full bg-surface-container/70 backdrop-blur-md flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[20px]">checklist</span>
+</button>
+</div>
+</div>
+<!-- Quick Capture Glass Bar -->
+<div class="relative mt-3">
+<div class="flex items-center w-full h-12 pl-4 pr-2 rounded-full bg-surface-container-low/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.35)] transition-all focus-within:shadow-[0_0_20px_rgba(160,120,255,0.25)] focus-within:bg-surface-container">
+<span class="material-symbols-outlined text-outline text-[20px] mr-2">add_task</span>
+<input class="flex-1 bg-transparent text-on-surface placeholder:text-outline text-body-md font-body-md outline-none min-w-0" id="quickTaskInput" placeholder="Capture an idea or task..." type="text"/>
+<div class="flex items-center gap-1">
+<button aria-label="Dictate Note" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-secondary active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[19px]">mic</span>
+</button>
+<button aria-label="Submit Task" class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary active:scale-90 transition-all" id="quickAddBtn">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- AI Chrono-Optimizer Spotlight Banner -->
+<div class="relative mt-4 p-space-md rounded-2xl bg-gradient-to-r from-surface-container-high/90 via-surface-container to-surface-container-high/90 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.4)] overflow-hidden">
+<div class="absolute -right-8 -bottom-8 w-28 h-28 bg-secondary/15 rounded-full blur-2xl"></div>
+<div class="relative flex items-center justify-between gap-3">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-secondary/15 flex items-center justify-center text-secondary shrink-0 shadow-[0_0_16px_rgba(76,215,246,0.3)]">
+<span class="material-symbols-outlined text-[22px]">auto_fix_high</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-[15px] leading-5 text-on-surface truncate">Smart Schedule with AI</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary/20 text-tertiary font-label-sm text-[10px] uppercase">Free 1h 30m</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">
+              AI can slot 3 backlog items directly into today's timeline gaps.
+            </p>
+</div>
+</div>
+<button class="shrink-0 px-3.5 py-2 rounded-full bg-gradient-to-r from-primary to-inverse-primary text-on-primary font-label-md text-label-md shadow-[0_0_16px_rgba(160,120,255,0.4)] active:scale-95 transition-transform flex items-center gap-1" id="autoFitBtn">
+<span>Auto-Fit</span>
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+</button>
+</div>
+</div>
+<!-- Horizontal Category Filter Rail -->
+<div class="relative mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-margin px-margin">
+<button class="filter-chip active shrink-0 px-3.5 py-1.5 rounded-full bg-primary/20 text-primary flex items-center gap-1.5 font-label-md text-label-md shadow-[0_0_12px_rgba(208,188,255,0.25)] transition-all">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_currentColor]"></span>
+<span>All</span>
+<span class="opacity-70 font-mono-metric text-[11px] ml-0.5">12</span>
+</button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container/60 hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5 font-label-md text-label-md transition-all">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span>High Priority</span>
+<span class="opacity-60 font-mono-metric text-[11px] ml-0.5">3</span>
+</button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container/60 hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5 font-label-md text-label-md transition-all">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Ideas &amp; Brainstorm</span>
+<span class="opacity-60 font-mono-metric text-[11px] ml-0.5">4</span>
+</button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container/60 hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5 font-label-md text-label-md transition-all">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>Personal</span>
+<span class="opacity-60 font-mono-metric text-[11px] ml-0.5">3</span>
+</button>
+<button class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container/60 hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5 font-label-md text-label-md transition-all">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>Work</span>
+<span class="opacity-60 font-mono-metric text-[11px] ml-0.5">2</span>
+</button>
+</div>
+</div>
+<!-- Micro Interaction Assist Bar -->
+<div class="px-margin pt-3 pb-1 flex items-center justify-between text-on-surface-variant/70">
+<div class="flex items-center gap-1 font-label-sm text-[11px]">
+<span class="material-symbols-outlined text-[14px]">swipe_right</span>
+<span>Swipe card right to schedule into today</span>
+</div>
+<span class="font-mono-metric text-[11px] text-outline">Priority Sorted</span>
+</div>
+<!-- Backlog Tasks Stack -->
+<div class="flex flex-col gap-3 px-margin mt-1" id="backlogList">
+<!-- Card 1: Work / Tech [High Priority] -->
+<div class="task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]" data-id="1">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary shadow-[0_0_12px_rgba(208,188,255,0.7)]"></div>
+<div class="flex items-start gap-3 pl-1.5">
+<button aria-label="Toggle Complete" class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-primary-container transition-all active:scale-90">
+<span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">
+              Refactor OAuth 2.1 Token Store
+            </h3>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-error/15 text-error font-label-sm text-[10px] tracking-wide uppercase font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+              High
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-1">
+            Standardize refresh rotation with PKCE in edge cluster.
+          </p>
+<div class="flex items-center justify-between mt-3 pt-2.5">
+<div class="flex items-center gap-2 flex-wrap">
+<div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-[14px] text-primary">timelapse</span>
+<span>1h 30m</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-primary">#engineering</span>
+</div>
+<button class="schedule-quick-btn px-3 py-1 rounded-full bg-surface-container-high hover:bg-primary/20 text-on-surface hover:text-primary font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">event_upcoming</span>
+<span>Schedule</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Personal / Wellness -->
+<div class="task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]" data-id="2">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary shadow-[0_0_12px_rgba(78,222,163,0.7)]"></div>
+<div class="flex items-start gap-3 pl-1.5">
+<button aria-label="Toggle Complete" class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-tertiary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">
+              Schedule dentist semi-annual cleaning
+            </h3>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              Medium
+            </span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant text-body-sm font-body-sm mt-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">location_on</span>
+<span class="truncate">Dr. Aris Thorne dental office • 4th St</span>
+</div>
+<div class="flex items-center justify-between mt-3 pt-2.5">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-[14px] text-tertiary">timelapse</span>
+<span>30m</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-tertiary">#wellness</span>
+</div>
+<button class="schedule-quick-btn px-3 py-1 rounded-full bg-tertiary/15 hover:bg-tertiary hover:text-on-tertiary text-tertiary font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95">
+<span class="material-symbols-outlined text-[15px]">today</span>
+<span>Add to Today</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Idea / Creative (With Visual Spark Preview) -->
+<div class="task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]" data-id="3">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary shadow-[0_0_12px_rgba(76,215,246,0.7)]"></div>
+<div class="flex items-start gap-3 pl-1.5">
+<button aria-label="Toggle Complete" class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-secondary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-secondary text-[17px]">lightbulb</span>
+<h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">
+                Explore 3D Spline hero animations for V2
+              </h3>
+</div>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              Idea
+            </span>
+</div>
+<!-- Creative Inspiration Sub-Card -->
+<div class="mt-2.5 flex items-center gap-3 p-2 rounded-xl bg-surface-container-low/70">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 shadow-md" data-alt="Futuristic luminous 3D interactive wireframe sphere glowing with cyan and violet chromatic caustics on a pitch black studio background, octane render style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6Jf6O1YShc4NSyN40vi8PhQHn9yt_gjjZF0gkgB8Hmtvi6BSU5jcbAMLTOfhSqL1qHfBrEozPDNwrBnmfFu0cmkZqdlIVNsN8QRSQKlp4F92a_9-xv3OSTGiTSTogp1rc4Eq2gwDfCgnzQfjDNFSFuRpLZC_Bof7ZVdrw-CmUYZbB92Ys57EIJ0fLRM9UwtLS7tOcsljn6k160oTBrRD39wh9P8SrcrIYp41ROE8"/>
+<div class="flex-1 min-w-0">
+<span class="font-label-md text-label-md text-on-surface block truncate">Spline Scene Spec Draft</span>
+<span class="font-body-sm text-[11px] text-outline block truncate">Interactive cursor repulsion tests</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] mr-1">open_in_new</span>
+</div>
+<div class="flex items-center justify-between mt-3 pt-2.5">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-[14px] text-secondary">timelapse</span>
+<span>2h</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-secondary">#design</span>
+</div>
+<button class="schedule-quick-btn px-3 py-1 rounded-full bg-surface-container-high hover:bg-secondary/20 text-on-surface hover:text-secondary font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">calendar_month</span>
+<span>Schedule</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4: Work / Strategy (With Subtask Progress) -->
+<div class="task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]" data-id="4">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container shadow-[0_0_12px_rgba(160,120,255,0.7)]"></div>
+<div class="flex items-start gap-3 pl-1.5">
+<button aria-label="Toggle Complete" class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-primary-container transition-all active:scale-90">
+<span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">
+              Draft Q1 Product Roadmap &amp; OKRs
+            </h3>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-error/15 text-error font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              Urgent
+            </span>
+</div>
+<!-- Micro Checklist Preview -->
+<div class="mt-2.5 flex flex-col gap-1.5 p-2.5 rounded-xl bg-surface-container-low/70">
+<div class="flex items-center gap-2 text-body-sm text-[12px] text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
+<span class="line-through text-outline">Compile stakeholder feedback</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm text-[12px] text-on-surface">
+<span class="w-3.5 h-3.5 rounded-full border-2 border-outline-variant inline-block shrink-0"></span>
+<span class="truncate">Finalize engineering bandwidth allocations</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm text-[12px] text-on-surface">
+<span class="w-3.5 h-3.5 rounded-full border-2 border-outline-variant inline-block shrink-0"></span>
+<span class="truncate">Synchronize with Executive VP sync</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-3 pt-2.5">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-[14px] text-primary-container">timelapse</span>
+<span>3h</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-primary-container">#strategy</span>
+</div>
+<button class="schedule-quick-btn px-3 py-1 rounded-full bg-gradient-to-r from-primary-container/20 to-primary/20 hover:from-primary-container hover:to-primary text-primary hover:text-on-primary font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">date_range</span>
+<span>Plan Day</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 5: Personal / Finance -->
+<div class="task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]" data-id="5">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary-container shadow-[0_0_12px_rgba(3,181,211,0.7)]"></div>
+<div class="flex items-start gap-3 pl-1.5">
+<button aria-label="Toggle Complete" class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-secondary-container transition-all active:scale-90">
+<span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">
+              Review quarterly subscriptions &amp; cloud bills
+            </h3>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-secondary-container/15 text-secondary-container font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              Review
+            </span>
+</div>
+<div class="mt-1 flex items-center gap-1.5 text-on-surface-variant font-body-sm text-[12px]">
+<span class="material-symbols-outlined text-[14px] text-secondary">notes</span>
+<span class="truncate">Cancel unused SaaS seats &amp; audit staging instances</span>
+</div>
+<div class="flex items-center justify-between mt-3 pt-2.5">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-[14px] text-secondary">timelapse</span>
+<span>45m</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-secondary">#finance</span>
+</div>
+<button class="schedule-quick-btn px-3 py-1 rounded-full bg-surface-container-high hover:bg-secondary-container/20 text-on-surface hover:text-secondary-container font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">event</span>
+<span>Schedule</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 6: Someday / Later (Book & Habit) -->
+<div class="task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]" data-id="6">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-outline shadow-[0_0_10px_rgba(149,142,160,0.5)]"></div>
+<div class="flex items-start gap-3 pl-1.5">
+<button aria-label="Toggle Complete" class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-on-surface transition-all active:scale-90">
+<span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">
+              Read “Designing Data-Intensive Applications”
+            </h3>
+<span class="shrink-0 px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-[10px] tracking-wide uppercase">
+              Someday
+            </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1 line-clamp-1">
+            Chapter 7: Transactions &amp; Distributed consensus locks.
+          </p>
+<div class="flex items-center justify-between mt-3 pt-2.5">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-[14px] text-outline">timelapse</span>
+<span>45m / day</span>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-outline">#reading</span>
+</div>
+<button class="schedule-quick-btn px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">repeat</span>
+<span>Set Habit</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Toast Feedback Capsule (Floating) -->
+<div class="pointer-events-none fixed bottom-24 inset-x-0 mx-auto w-fit max-w-[90%] px-4 py-2.5 rounded-full bg-surface-container-highest/95 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-on-surface flex items-center gap-2 opacity-0 transform translate-y-4 transition-all duration-300 z-50" id="toastNotification">
+<span class="material-symbols-outlined text-secondary text-[20px]" id="toastIcon">check_circle</span>
+<span class="font-label-md text-label-md" id="toastMessage">Task moved to Today</span>
+</div>
+</div>
+<script>
+  (function initInboxInteractions() {
+    // 1. Interactive Strikethrough & Checkbox toggle
+    const taskCards = document.querySelectorAll('.task-card');
+    const unassignedBadge = document.getElementById('unassignedCount');
+    let remainingTasks = 12;
+
+    taskCards.forEach(card => {
+      const checkbox = card.querySelector('.checkbox-btn');
+      const title = card.querySelector('.task-title');
+      
+      if (checkbox) {
+        checkbox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isDone = checkbox.dataset.checked === 'true';
+          
+          if (!isDone) {
+            checkbox.dataset.checked = 'true';
+            checkbox.classList.remove('bg-surface-container-high', 'text-transparent');
+            checkbox.classList.add('bg-tertiary', 'text-on-tertiary', 'shadow-[0_0_12px_rgba(78,222,163,0.8)]');
+            title.classList.add('line-through', 'opacity-40');
+            showToast('Task marked complete!', 'task_alt');
+            remainingTasks = Math.max(0, remainingTasks - 1);
+          } else {
+            checkbox.dataset.checked = 'false';
+            checkbox.classList.add('bg-surface-container-high', 'text-transparent');
+            checkbox.classList.remove('bg-tertiary', 'text-on-tertiary', 'shadow-[0_0_12px_rgba(78,222,163,0.8)]');
+            title.classList.remove('line-through', 'opacity-40');
+            remainingTasks++;
+          }
+          if (unassignedBadge) {
+            unassignedBadge.textContent = `${remainingTasks} Unscheduled`;
+          }
+        });
+      }
+
+      // Schedule action trigger
+      const scheduleBtn = card.querySelector('.schedule-quick-btn');
+      if (scheduleBtn) {
+        scheduleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const taskName = title ? title.textContent.trim() : 'Task';
+          showToast(`Scheduled "${taskName}" for today 2:00 PM`, 'calendar_add_on');
+          card.classList.add('scale-95', 'opacity-50');
+          setTimeout(() => {
+            card.classList.remove('scale-95', 'opacity-50');
+          }, 600);
+        });
+      }
+    });
+
+    // 2. Filter Chip Selection
+    const filterChips = document.querySelectorAll('.filter-chip');
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => {
+          c.classList.remove('active', 'bg-primary/20', 'text-primary', 'shadow-[0_0_12px_rgba(208,188,255,0.25)]');
+          c.classList.add('bg-surface-container/60', 'text-on-surface-variant');
+        });
+        chip.classList.add('active', 'bg-primary/20', 'text-primary', 'shadow-[0_0_12px_rgba(208,188,255,0.25)]');
+        chip.classList.remove('bg-surface-container/60', 'text-on-surface-variant');
+      });
+    });
+
+    // 3. Quick Add functionality
+    const quickInput = document.getElementById('quickTaskInput');
+    const quickBtn = document.getElementById('quickAddBtn');
+    const backlogList = document.getElementById('backlogList');
+
+    function addNewTask() {
+      const val = quickInput.value.trim();
+      if (!val) return;
+
+      const newCard = document.createElement('div');
+      newCard.className = 'task-card group relative overflow-hidden rounded-2xl bg-surface-container/80 backdrop-blur-xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all hover:bg-surface-container active:scale-[0.99]';
+      newCard.innerHTML = `
+        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary shadow-[0_0_12px_rgba(76,215,246,0.7)]"></div>
+        <div class="flex items-start gap-3 pl-1.5">
+          <button class="checkbox-btn mt-0.5 w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-secondary transition-all active:scale-90" aria-label="Toggle Complete">
+            <span class="material-symbols-outlined text-[16px] pointer-events-none">check</span>
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="task-title font-headline-sm text-[16px] leading-5 text-on-surface font-semibold truncate transition-colors">${val}</h3>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-label-sm text-[10px] tracking-wide uppercase font-bold">New</span>
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2.5">
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 font-mono-metric text-[12px] text-on-surface-variant bg-surface-container-high/60 px-2 py-0.5 rounded-md">
+                  <span class="material-symbols-outlined text-[14px] text-secondary">timelapse</span>
+                  <span>30m</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-surface-container-high/40 font-label-sm text-[11px] text-secondary">#inbox</span>
+              </div>
+              <button class="schedule-quick-btn px-3 py-1 rounded-full bg-surface-container-high hover:bg-secondary/20 text-on-surface hover:text-secondary font-label-md text-[12px] flex items-center gap-1 transition-all active:scale-95 shadow-sm">
+                <span class="material-symbols-outlined text-[15px]">event</span>
+                <span>Schedule</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      backlogList.prepend(newCard);
+      quickInput.value = '';
+      remainingTasks++;
+      if (unassignedBadge) {
+        unassignedBadge.textContent = `${remainingTasks} Unscheduled`;
+      }
+      showToast('Task added to Inbox backlog', 'playlist_add_check');
+
+      // Wire up the new card's events
+      const cb = newCard.querySelector('.checkbox-btn');
+      const ttl = newCard.querySelector('.task-title');
+      cb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cb.classList.toggle('bg-tertiary');
+        cb.classList.toggle('text-on-tertiary');
+        ttl.classList.toggle('line-through');
+        ttl.classList.toggle('opacity-40');
+      });
+    }
+
+    if (quickBtn && quickInput) {
+      quickBtn.addEventListener('click', addNewTask);
+      quickInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addNewTask();
+      });
+    }
+
+    // 4. Auto-Fit AI Trigger
+    const autoFitBtn = document.getElementById('autoFitBtn');
+    if (autoFitBtn) {
+      autoFitBtn.addEventListener('click', () => {
+        showToast('AI slotted 3 tasks into 1:30 PM, 3:30 PM & 5:00 PM!', 'magic_button');
+      });
+    }
+
+    // 5. Toast Helper
+    let toastTimeout;
+    function showToast(msg, icon = 'check_circle') {
+      const toast = document.getElementById('toastNotification');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+      if (!toast) return;
+
+      toastMsg.textContent = msg;
+      if (toastIcon) toastIcon.textContent = icon;
+
+      clearTimeout(toastTimeout);
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+  })();
+</script></main><div class="fixed bottom-6 inset-x-0 z-50 flex justify-center items-center pointer-events-none px-margin"><nav class="pointer-events-auto flex items-center justify-between w-full max-w-[390px] h-16 px-space-md rounded-full bg-surface-container-low/85 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.55)] border border-white/10" data-active-classes="text-primary font-bold"><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all relative" data-path="timeline" href="#"><span class="material-symbols-outlined text-[22px]">schedule</span><span class="font-label-sm text-label-sm mt-0.5">Timeline</span><span class="w-1 h-1 rounded-full bg-primary mt-0.5 opacity-80 group-hover:opacity-100"></span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all relative" data-path="inbox" href="#"><div class="relative"><span class="material-symbols-outlined text-[22px]">inbox</span><span class="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] flex items-center justify-center leading-none font-bold">3</span></div><span class="font-label-sm text-label-sm mt-0.5">Inbox</span></a><div class="relative -top-5 flex items-center justify-center"><a aria-label="New Task" class="w-14 h-14 rounded-full bg-gradient-to-tr from-inverse-primary via-primary-container to-secondary flex items-center justify-center text-on-primary shadow-[0_0_24px_rgba(160,120,255,0.45)] hover:scale-105 active:scale-95 transition-transform duration-200" data-path="create-event" href="#"><span class="material-symbols-outlined text-[28px] font-bold text-white">add</span></a></div><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all relative" data-path="insights-ai" href="#"><span class="material-symbols-outlined text-[22px]">auto_awesome</span><span class="font-label-sm text-label-sm mt-0.5">Insights</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all relative" data-path="settings" href="#"><span class="material-symbols-outlined text-[22px]">settings</span><span class="font-label-sm text-label-sm mt-0.5">Settings</span></a></nav></div></body></html>
