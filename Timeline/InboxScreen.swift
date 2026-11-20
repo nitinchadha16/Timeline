@@ -3,6 +3,9 @@ import SwiftUI
 struct InboxScreen: View {
     @Environment(TaskStore.self) private var store
     var onEdit: (TaskItem) -> Void
+    /// Compact "Unscheduled Backlog" column beside the timeline in the iPad workspace.
+    var isPanel = false
+    var onSettings: (() -> Void)? = nil
 
     private enum Filter: Hashable { case all, highPriority, category(TaskCategory) }
 
@@ -31,7 +34,7 @@ struct InboxScreen: View {
                         .padding(.horizontal, 20)
                     LazyVStack(spacing: 12) {
                         ForEach(open) { task in
-                            InboxCard(task: task, onEdit: onEdit)
+                            InboxCard(task: task, compact: isPanel, onEdit: onEdit)
                         }
                     }
                     .padding(.horizontal, 20)
@@ -54,14 +57,17 @@ struct InboxScreen: View {
 
                     if showCompleted {
                         LazyVStack(spacing: 12) {
-                            ForEach(completed) { InboxCard(task: $0, onEdit: onEdit) }
+                            ForEach(completed) { InboxCard(task: $0, compact: isPanel, onEdit: onEdit) }
                         }
                         .padding(.horizontal, 20)
                     }
                 }
             }
             .padding(.bottom, 24)
+            .frame(maxWidth: isPanel ? .infinity : 760)
+            .frame(maxWidth: .infinity)
         }
+        .refreshable { await store.sync() }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
     }
@@ -74,13 +80,44 @@ struct InboxScreen: View {
         }
     }
 
-    private func header(count: Int) -> some View {
+    @ViewBuilder private func header(count: Int) -> some View {
+        if isPanel {
+            HStack(spacing: 10) {
+                Image(systemName: "tray.full").foregroundStyle(Theme.violetSoft)
+                Text("Backlog").font(Theme.display(20, 650)).foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                Spacer()
+                Text("\(count) PENDING")
+                    .font(Theme.body(10, 800))
+                    .foregroundStyle(Theme.cyanSoft)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Capsule().fill(Theme.cyan.opacity(0.14)))
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+        } else {
+            fullHeader(count: count)
+        }
+    }
+
+    private func fullHeader(count: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Circle().fill(Theme.cyanSoft).frame(width: 10, height: 10)
                     .shadow(color: Theme.cyanSoft, radius: 6)
                 Text("Timeline").font(Theme.display(24, 650)).foregroundStyle(Theme.textPrimary)
                 Spacer()
+            if let onSettings {
+                Button(action: onSettings) {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(Theme.surface2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings")
+            }
             }
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text("Inbox").font(Theme.display(34, 700)).foregroundStyle(Theme.textPrimary)
@@ -180,6 +217,8 @@ struct InboxScreen: View {
 private struct InboxCard: View {
     @Environment(TaskStore.self) private var store
     var task: TaskItem
+    /// Narrow column (iPad backlog): icon-only Schedule, no category tag, no indent.
+    var compact = false
     var onEdit: (TaskItem) -> Void
 
     private var done: Bool { task.isCompleted(on: nil) }
@@ -231,11 +270,13 @@ private struct InboxCard: View {
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Capsule().fill(Theme.surface2))
-                Text("#\(task.category.rawValue)")
-                    .font(Theme.body(13, 600))
-                    .foregroundStyle(accent)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(Capsule().fill(accent.opacity(0.1)))
+                if !compact {
+                    Text("#\(task.category.rawValue)")
+                        .font(Theme.body(13, 600))
+                        .foregroundStyle(accent)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Capsule().fill(accent.opacity(0.1)))
+                }
                 if !task.subtasks.isEmpty {
                     Label("\(task.subtasks.filter(\.isDone).count)/\(task.subtasks.count)", systemImage: "checklist")
                         .font(Theme.body(12, 600)).foregroundStyle(Theme.textSecondary)
@@ -248,6 +289,7 @@ private struct InboxCard: View {
                         onEdit(t)
                     } label: {
                         Label("Schedule", systemImage: "calendar.badge.plus")
+                            .labelStyle(CompactLabelStyle(iconOnly: compact))
                             .font(Theme.body(13, 650))
                             .lineLimit(1)
                             .fixedSize()
@@ -256,16 +298,19 @@ private struct InboxCard: View {
                             .background(Capsule().fill(Theme.violet.opacity(0.15)))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Schedule")
                 }
             }
-            .padding(.leading, 40)
+            .padding(.leading, compact ? 0 : 40)
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface1.opacity(0.9)))
         .overlay(alignment: .leading) {
-            Capsule().fill(accent.opacity(done ? 0.3 : 1)).frame(width: 4).padding(.vertical, 14)
+            Rectangle().fill(accent.opacity(done ? 0.3 : 1)).frame(width: 5)
         }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.hairline))
+        .shadow(color: Theme.cardShadow, radius: 12, y: 4)
         .opacity(done ? 0.7 : 1)
         .contentShape(RoundedRectangle(cornerRadius: 22))
         .onTapGesture { onEdit(task) }
@@ -278,6 +323,17 @@ private struct InboxCard: View {
             }
             Divider()
             Button("Delete", systemImage: "trash", role: .destructive) { store.delete(task.id) }
+        }
+    }
+}
+
+private struct CompactLabelStyle: LabelStyle {
+    var iconOnly: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        if iconOnly {
+            configuration.icon
+        } else {
+            Label(configuration)
         }
     }
 }

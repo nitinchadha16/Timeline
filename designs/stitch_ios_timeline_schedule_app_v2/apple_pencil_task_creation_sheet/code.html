@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-tertiary-container":"#88fbc6","tertiary-container":"#007551","surface-variant":"#dae2fd","surface-container-lowest":"#ffffff","on-error":"#ffffff","on-surface-variant":"#4a4455","outline":"#7b7487","surface":"#faf8ff","primary-fixed":"#eaddff","on-secondary":"#ffffff","surface-dim":"#d2d9f4","on-primary-fixed-variant":"#5a00c6","on-secondary-fixed":"#001f28","on-background":"#131b2e","on-secondary-container":"#006077","on-secondary-fixed-variant":"#004e61","on-surface":"#131b2e","tertiary":"#005a3d","on-tertiary":"#ffffff","on-tertiary-fixed-variant":"#005137","primary":"#630ed4","background":"#faf8ff","on-error-container":"#93000a","inverse-on-surface":"#eef0ff","secondary-container":"#76dcff","inverse-primary":"#d2bbff","on-primary-fixed":"#25005a","secondary-fixed-dim":"#6cd3f7","primary-container":"#7c3aed","tertiary-fixed-dim":"#68dba9","on-primary-container":"#ede0ff","surface-container-low":"#f2f3ff","on-tertiary-fixed":"#002114","surface-bright":"#faf8ff","surface-tint":"#732ee4","surface-container-highest":"#dae2fd","inverse-surface":"#283044","tertiary-fixed":"#85f8c4","primary-fixed-dim":"#d2bbff","surface-container":"#eaedff","secondary-fixed":"#b7eaff","secondary":"#006780","outline-variant":"#ccc3d8","surface-container-high":"#e2e7ff","on-primary":"#ffffff","error-container":"#ffdad6","error":"#ba1a1a"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin":"1rem","gutter":"1rem","gutter-sm":"0.75rem","space-md":"0.75rem","space-xs":"0.25rem","space-lg":"1rem","margin-md":"1.5rem","space-xl":"1.5rem","margin-lg":"2rem","space-sm":"0.5rem","space-2xl":"2rem"},"fontFamily":{"headline-sm":["Space Grotesk"],"label-caps":["Space Grotesk"],"label-lg":["Inter"],"body-lg":["Inter"],"display-lg":["Space Grotesk"],"headline-md":["Space Grotesk"],"body-md":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"headline-lg":["Space Grotesk"],"display-lg-mobile":["Space Grotesk"]},"fontSize":{"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-caps":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"700"}],"label-lg":["14px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"body-lg":["17px",{"lineHeight":"24px","letterSpacing":"-0.011em","fontWeight":"400"}],"display-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["15px",{"lineHeight":"22px","letterSpacing":"-0.009em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"-0.006em","fontWeight":"400"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex items-center justify-center p-margin md:p-margin-lg"><div class="fixed inset-0 bg-inverse-surface/20 backdrop-blur-md z-0 pointer-events-none"></div><div class="relative z-10 w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-[0_12px_32px_-6px_rgba(15,23,42,0.08),0_4px_12px_-2px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col max-h-[90vh]"><header class="h-16 px-space-xl flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] shrink-0 z-20"><button class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors py-space-sm px-space-xs -ml-space-xs" type="button">Cancel</button><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center select-none">New Task</h1><button class="h-[44px] px-space-lg bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center" type="button">Add Task</button></header><main class="flex-1 overflow-y-auto px-space-xl py-space-lg bg-surface-container-lowest"><div class="flex flex-col w-full pb-space-2xl space-y-space-xl">
+<!-- Mode Selector & Live Status Bar -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md bg-surface-container-low p-space-sm rounded-xl">
+<!-- Input Modality Segmented Controller -->
+<div class="inline-flex p-1 bg-surface-container-highest/60 rounded-lg">
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-md bg-surface-container-lowest text-primary font-label-lg text-label-lg shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">draw</span>
+<span>Apple Pencil &amp; Scribble</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container animate-pulse ml-0.5"></span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard</span>
+<span>Type Keypad</span>
+</button>
+</div>
+<!-- Live Multimodal Feed Status -->
+<div class="flex items-center gap-space-sm self-end sm:self-auto">
+<button class="h-9 px-space-md rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-space-xs font-label-md text-label-md shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">mic</span>
+<span>Voice Dictate</span>
+</button>
+<div class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed-variant font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>AURORA NEURAL ENGINE ACTIVE</span>
+</div>
+</div>
+</div>
+<!-- Primary Drawing & Scribble Surface with Floating Apple PencilKit Palette -->
+<div class="relative bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+<!-- Ruled Background Digital Paper Grid -->
+<div class="absolute inset-0 pointer-events-none opacity-40 bg-[linear-gradient(to_bottom,#dae2fd_1px,transparent_1px)] bg-[size:100%_28px]"></div>
+<!-- Paper Header Metadata Strip -->
+<div class="relative z-10 flex items-center justify-between px-space-lg pt-space-md pb-space-xs text-on-surface-variant/80">
+<div class="flex items-center gap-space-xs font-label-caps text-label-caps tracking-wider uppercase">
+<span class="material-symbols-outlined text-[16px] text-tertiary">stylus_note</span>
+<span>Scribble Surface Canvas • ProMotion 120Hz Latency Zero</span>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant/60">PENCIL CHARGE 98%</span>
+</div>
+<!-- Handwritten Digital Ink Canvas Display -->
+<div class="relative z-10 px-space-lg pt-space-md pb-space-2xl min-h-[168px] flex flex-col justify-center">
+<!-- Simulated Apple Pencil Vector Stroke Presentation -->
+<div class="relative max-w-xl">
+<svg class="w-full h-24 overflow-visible" fill="none" viewbox="0 0 560 90" xmlns="http://www.w3.org/2000/svg">
+<!-- Ambient Glow for Fresh Ink -->
+<filter height="140%" id="inkGlow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="2.5"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+<!-- Handwritten Cursive Strokes: "DSM Architecture Sync at 10:30am with Marcus #engineering !urgent" -->
+<path d="M12 42C14 26 24 16 38 18C48 20 48 36 34 48C24 57 14 62 10 70C22 70 38 68 46 66M54 36C50 48 48 64 56 68C60 70 68 62 70 54M76 42C72 52 70 66 74 68C80 70 88 56 94 48C98 42 104 56 106 66" stroke="#131b2e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path>
+<path d="M120 66L134 20L148 66M126 50H144M154 38C156 48 154 66 156 68M156 46C162 40 172 40 176 46M184 54C184 46 192 42 198 44C204 46 204 54 196 58C186 64 200 68 206 64M214 26V68M214 46C220 40 228 40 232 46V68M244 54C244 44 254 44 258 50V68M270 46V68M284 38C280 48 280 66 284 68" stroke="#131b2e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path>
+<!-- Time & Keyword Callouts in Signature Aurora Tones -->
+<path d="M302 54L306 42C310 34 322 36 324 46C326 58 316 66 312 68H328M338 42C338 52 334 66 338 68M346 50H348M346 60H348M356 46C356 56 364 68 372 68C380 68 382 56 382 46C382 36 372 36 364 42" filter="url(#inkGlow)" stroke="#630ed4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path>
+<path d="M396 46V68M396 48C402 42 410 44 412 50C418 42 426 44 428 50V68M440 44C440 54 444 68 450 68M460 36H476M468 30V72M478 44C486 42 494 48 496 56C498 64 492 68 484 68" stroke="#007551" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path>
+<!-- Tag and Priority Marks -->
+<path d="M504 42L512 68M514 42L522 68M502 50H524M506 60H526M536 36V56M536 66V68" stroke="#ba1a1a" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+<!-- Simulated Hovering Apple Pencil Cursor Pointer -->
+<div class="absolute -right-3 top-8 flex items-center gap-1.5 pointer-events-none transform translate-x-2 -translate-y-4">
+<div class="relative flex items-center justify-center">
+<span class="w-4 h-4 rounded-full bg-primary/20 animate-ping absolute"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shadow-md"></span>
+</div>
+<div class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-label-caps text-[10px] tracking-wide shadow-sm backdrop-blur">
+            Pencil Cursor
+          </div>
+</div>
+</div>
+</div>
+<!-- Apple PencilKit Floating Tool Palette Dock -->
+<div class="relative z-20 flex justify-center pb-space-md px-space-md">
+<div class="flex items-center gap-space-sm bg-surface-container-low/95 backdrop-blur-xl px-space-md py-1.5 rounded-full shadow-lg">
+<!-- Tools Segment -->
+<div class="flex items-center gap-1">
+<!-- Fine Ink Pen (Active) -->
+<button class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-sm relative group" type="button">
+<span class="material-symbols-outlined text-[19px]">edit</span>
+<span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+</button>
+<!-- Graphite Pencil -->
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">stylus</span>
+</button>
+<!-- Highlighter -->
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">ink_highlighter</span>
+</button>
+<!-- Eraser -->
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">ink_eraser</span>
+</button>
+<!-- Geometry Ruler -->
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[19px]">straighten</span>
+</button>
+</div>
+<div class="w-px h-6 bg-surface-container-highest"></div>
+<!-- Color Palette Swatches -->
+<div class="flex items-center gap-1.5">
+<button class="w-5 h-5 rounded-full bg-[#131b2e] ring-2 ring-primary ring-offset-2 transition-transform hover:scale-110" title="Obsidian" type="button"></button>
+<button class="w-5 h-5 rounded-full bg-primary-container ring-offset-1 transition-transform hover:scale-110" title="Electric Iris" type="button"></button>
+<button class="w-5 h-5 rounded-full bg-secondary ring-offset-1 transition-transform hover:scale-110" title="Sky Cyan" type="button"></button>
+<button class="w-5 h-5 rounded-full bg-error ring-offset-1 transition-transform hover:scale-110" title="Coral Rose" type="button"></button>
+</div>
+<div class="w-px h-6 bg-surface-container-highest"></div>
+<!-- Stroke Weight Toggles -->
+<div class="flex items-center gap-1 text-on-surface-variant font-label-caps text-label-caps">
+<button class="w-6 h-6 rounded flex items-center justify-center bg-surface-container-highest text-on-surface font-bold" type="button">F</button>
+<button class="w-6 h-6 rounded flex items-center justify-center hover:bg-surface-container-high" type="button">M</button>
+<button class="w-6 h-6 rounded flex items-center justify-center hover:bg-surface-container-high" type="button">B</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Real-Time Smart Scribble OCR & Intent Parser Card -->
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant">
+<span class="material-symbols-outlined text-[18px]">neurology</span>
+</div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Smart Scribble Live Parsing</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Parsed in 18ms via Apple Neural Engine</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Intent Extracted</span>
+</div>
+</div>
+<!-- Live Extracted Entities Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Title Parameter Card -->
+<div class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm space-y-1">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Task Title</span>
+<div class="flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-semibold text-on-surface">DSM Architecture Sync</span>
+<span class="material-symbols-outlined text-primary text-[18px]">magic_button</span>
+</div>
+</div>
+<!-- Time & Recurrence Parameter Card -->
+<div class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm space-y-1">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Time Slot &amp; Duration</span>
+<div class="flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-semibold text-on-surface">10:30 AM – 11:30 AM</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-[10px]">1 HOUR</span>
+</div>
+</div>
+<!-- Metadata: Assignees & Workstream Tags -->
+<div class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm space-y-1.5">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Attendees &amp; Project</span>
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">account_circle</span>
+            @Marcus Vance
+          </span>
+<span class="inline-flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">tag</span>
+            Engineering
+          </span>
+</div>
+</div>
+<!-- Priority & Scheduling Urgency -->
+<div class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm space-y-1.5">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Priority Matrix</span>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-error-container text-error font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">priority_high</span>
+            Urgent (Priority 1)
+          </span>
+<span class="font-label-caps text-label-caps text-tertiary">CONFIDENCE 99.4%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Dynamic Timeline Strip & Conflict Verification -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">Timeline Slot Verification</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Scheduled for Today, Thursday, Oct 24</p>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>NO CONFLICTS DETECTED</span>
+</div>
+</div>
+<!-- Visual Interactive Mini Timeline Bar -->
+<div class="relative bg-surface-container-low rounded-xl p-space-md overflow-x-auto">
+<div class="min-w-[500px]">
+<!-- Timeline Hour Legend -->
+<div class="grid grid-cols-5 text-center font-label-caps text-label-caps text-on-surface-variant pb-space-xs">
+<span>09:00 AM</span>
+<span>10:00 AM</span>
+<span>11:00 AM</span>
+<span>12:00 PM</span>
+<span>01:00 PM</span>
+</div>
+<!-- Timeline Block Visual Tracks -->
+<div class="relative h-12 bg-surface-container-highest/60 rounded-lg flex items-center px-1 overflow-hidden">
+<!-- Existing Task 1 -->
+<div class="absolute left-[2%] w-[18%] h-9 rounded bg-surface-container-high flex items-center px-space-xs text-on-surface-variant font-label-md text-label-md truncate shadow-sm">
+<span class="truncate">Sprint Standup</span>
+</div>
+<!-- Newly Scheduled Task (Highlighted & Glowing Slot) -->
+<div class="absolute left-[30%] w-[25%] h-9 rounded-md bg-primary-container text-on-primary flex items-center justify-between px-space-sm font-label-md text-label-md shadow-md animate-pulse">
+<span class="truncate font-semibold">DSM Architecture Sync</span>
+<span class="material-symbols-outlined text-[16px]">lock_clock</span>
+</div>
+<!-- Existing Task 2 -->
+<div class="absolute left-[65%] w-[30%] h-9 rounded bg-surface-container-high flex items-center px-space-xs text-on-surface-variant font-label-md text-label-md truncate shadow-sm">
+<span class="truncate">Design System Review</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Duration Preset Chips & Timing Options -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase mr-1">Duration:</span>
+<button class="px-space-md py-1 rounded-full bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">15m</button>
+<button class="px-space-md py-1 rounded-full bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">30m</button>
+<button class="px-space-md py-1 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm" type="button">1h (Parsed)</button>
+<button class="px-space-md py-1 rounded-full bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">1.5h</button>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase mr-1">Notification:</span>
+<button class="inline-flex items-center gap-1 px-space-md py-1 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[15px] text-primary">notifications_active</span>
+          10 min before
+        </button>
+</div>
+</div>
+</div>
+<!-- Converted Subtasks Card -->
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">checklist</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Subtasks Inferred from Context</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-caps text-label-caps">2 Items</span>
+</div>
+<button class="font-label-md text-label-md text-primary hover:underline" type="button">+ Add Subtask</button>
+</div>
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-md p-space-md bg-surface-container-lowest rounded-lg shadow-sm">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface flex-1">Review token schema and export tokens for mobile</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">AUTO-SUGGESTION</span>
+</div>
+<div class="flex items-center gap-space-md p-space-md bg-surface-container-lowest rounded-lg shadow-sm">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface flex-1">Push test branch with Aurora theme updates</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">AUTO-SUGGESTION</span>
+</div>
+</div>
+</div>
+<!-- Footnote iPadOS Hint -->
+<div class="flex items-center justify-between text-on-surface-variant/80 px-space-xs">
+<div class="flex items-center gap-space-xs font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-[16px]">touch_app</span>
+<span>Double-tap Pencil Barrel to switch between Pen &amp; Eraser</span>
+</div>
+<div class="font-label-caps text-label-caps">
+      PRESS <kbd class="px-1.5 py-0.5 bg-surface-container-high rounded text-on-surface">⌘ ↵</kbd> TO CONFIRM
+    </div>
+</div>
+</div></main></div></body></html>

@@ -6,6 +6,13 @@ import WidgetKit
 final class TaskStore {
     private(set) var tasks: [TaskItem] = []
 
+    enum SyncStatus: Equatable { case off, idle, syncing, failed(String) }
+    private(set) var syncStatus: SyncStatus = SyncService.configured == nil ? .off : .idle
+    private(set) var lastSyncAt: Date? = SyncState.load().lastSyncAt
+    private var isSyncing = false
+    private var syncAgain = false
+    private var debounce: Task<Void, Never>?
+
     init() {
         if TaskRepository.hasStore {
             tasks = TaskRepository.load()
@@ -48,6 +55,12 @@ final class TaskStore {
 
     func delete(_ id: UUID) {
         tasks.removeAll { $0.id == id }
+        DrawingStore.delete(id, markDirty: false)
+        SyncState.update {
+            $0.tombstones[id] = .now
+            $0.dirtyDrawings.remove(id)
+            $0.drawingStamps[id] = nil
+        }
         persist()
     }
 
@@ -90,5 +103,178 @@ final class TaskStore {
         WidgetCenter.shared.reloadAllTimelines()
         let snapshot = tasks
         Task { await TaskReminders.reschedule(tasks: snapshot) }
+        scheduleSync()
+    }
+
+    /// Saves tasks that came from the sheet without re-stamping them as local edits.
+    private func persistMerged() {
+        TaskRepository.save(tasks, stamp: false)
+        WidgetCenter.shared.reloadAllTimelines()
+        let snapshot = tasks
+        Task { await TaskReminders.reschedule(tasks: snapshot) }
+    }
+}
+
+// MARK: - Google Sheet sync
+
+extension TaskStore {
+    var isSyncConfigured: Bool { SyncService.configured != nil }
+
+    /// Coalesces bursts of edits into one sync a moment later.
+    func scheduleSync(after delay: Duration = .seconds(2)) {
+        guard isSyncConfigured else { return }
+        debounce?.cancel()
+        debounce = Task {
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            await sync()
+        }
+    }
+
+    /// Pushes local changes and pulls everyone else's. Safe to call at any time; overlapping calls
+    /// run once more after the current one instead of in parallel.
+    func sync() async {
+        guard let service = SyncService.configured else {
+            syncStatus = .off
+            return
+        }
+        if isSyncing {
+            syncAgain = true
+            return
+        }
+        isSyncing = true
+        syncStatus = .syncing
+        defer { isSyncing = false }
+        repeat {
+            syncAgain = false
+            do {
+                try await runSync(service)
+                syncStatus = .idle
+            } catch {
+                syncStatus = .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+                return
+            }
+        } while syncAgain
+    }
+
+    /// First connection to a sheet. `replaceLocal` drops this device's tasks in favour of the sheet's;
+    /// otherwise everything here is uploaded and merged with what the sheet has.
+    func connectSync(replaceLocal: Bool) async {
+        var state = SyncState()
+        if replaceLocal {
+            for task in tasks { DrawingStore.delete(task.id, markDirty: false) }
+            tasks = []
+            persistMerged()
+        } else {
+            state.dirtyDrawings = Set(tasks.map(\.id).filter { DrawingStore.load($0) != nil })
+        }
+        state.save()
+        await sync()
+    }
+
+    func disconnectSync() {
+        debounce?.cancel()
+        UserDefaults.standard.removeObject(forKey: SettingsKey.syncURL)
+        Keychain.set("", for: Keychain.syncTokenKey)
+        SyncState().save()
+        lastSyncAt = nil
+        syncStatus = .off
+    }
+
+    private func runSync(_ service: SyncService) async throws {
+        // Pick up edits made by widgets or reminder actions in other processes.
+        reload()
+        let state = SyncState.load()
+        let started = Date()
+        let pushed = tasks.filter { $0.updatedAt > state.lastPushAt }
+        let sentTombstones = state.tombstones
+        let rows = try await service.sync(
+            changes: pushed.map(\.sheetRow),
+            deletes: sentTombstones.map { ["id": $0.key.uuidString, "deletedAt": ISODate.string($0.value)] })
+
+        // Merge: newest updatedAt wins. `tasks` may have changed while the request was in flight.
+        let pushedIDs = Set(pushed.map(\.id))
+        var remoteIDs = Set<UUID>()
+        var merged = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var added: [UUID] = []
+        var removed: [UUID] = []
+        let freshTombstones = SyncState.load().tombstones
+        for row in rows {
+            guard let id = row["id"].flatMap(UUID.init(uuidString:)) else { continue }
+            remoteIDs.insert(id)
+            let remoteTime = row["updatedAt"].flatMap(ISODate.date) ?? .distantPast
+            if row["deleted"]?.uppercased() == "TRUE" {
+                if let local = merged[id], local.updatedAt <= remoteTime {
+                    merged[id] = nil
+                    removed.append(id)
+                }
+                continue
+            }
+            guard freshTombstones[id] == nil, let remote = TaskItem(sheetRow: row) else { continue }
+            if let local = merged[id] {
+                if remote.updatedAt > local.updatedAt { merged[id] = remote }
+            } else {
+                merged[id] = remote
+                added.append(id)
+            }
+        }
+        // Rows removed from the sheet by hand: drop local copies that were already synced and not edited since.
+        for task in tasks where !remoteIDs.contains(task.id) && !pushedIDs.contains(task.id)
+            && task.updatedAt <= state.lastPushAt {
+            merged[task.id] = nil
+            removed.append(task.id)
+        }
+        let updated = tasks.compactMap { merged[$0.id] } + added.compactMap { merged[$0] }
+        if updated != tasks {
+            tasks = updated
+            persistMerged()
+        }
+        for id in removed { DrawingStore.delete(id, markDirty: false) }
+
+        SyncState.update {
+            $0.lastPushAt = started
+            for (id, date) in sentTombstones where $0.tombstones[id] == date { $0.tombstones[id] = nil }
+            for id in removed { $0.drawingStamps[id] = nil; $0.dirtyDrawings.remove(id) }
+        }
+
+        try await syncDrawings(service, rows: rows)
+
+        let now = Date()
+        SyncState.update { $0.lastSyncAt = now }
+        lastSyncAt = now
+    }
+
+    private func syncDrawings(_ service: SyncService, rows: [SheetRow]) async throws {
+        let live = Set(tasks.map(\.id))
+        let state = SyncState.load()
+
+        for id in state.dirtyDrawings {
+            guard live.contains(id) else {
+                SyncState.update { $0.dirtyDrawings.remove(id) }
+                continue
+            }
+            let data = DrawingStore.data(for: id)?.base64EncodedString() ?? ""
+            let stamp = Date()
+            try await service.putDrawing(id: id, data: data, updatedAt: stamp)
+            SyncState.update {
+                $0.dirtyDrawings.remove(id)
+                $0.drawingStamps[id] = stamp
+            }
+        }
+
+        for row in rows where row["deleted"]?.uppercased() != "TRUE" {
+            guard let id = row["id"].flatMap(UUID.init(uuidString:)), live.contains(id),
+                  let remoteStamp = row["drawingUpdatedAt"].flatMap(ISODate.date) else { continue }
+            let current = SyncState.load()
+            if current.dirtyDrawings.contains(id) { continue }
+            if let seen = current.drawingStamps[id], seen >= remoteStamp { continue }
+            let encoded = try await service.drawing(id: id)
+            if let data = Data(base64Encoded: encoded), !data.isEmpty {
+                DrawingStore.write(data, for: id)
+            } else {
+                DrawingStore.delete(id, markDirty: false)
+            }
+            SyncState.update { $0.drawingStamps[id] = remoteStamp }
+        }
     }
 }

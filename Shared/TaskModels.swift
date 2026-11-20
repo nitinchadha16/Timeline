@@ -139,6 +139,8 @@ nonisolated struct TaskItem: Codable, Hashable, Sendable, Identifiable {
     /// Day keys ("yyyy-MM-dd") of completed occurrences, or `TaskItem.undatedKey` for inbox tasks.
     var completedKeys: Set<String> = []
     var createdAt = Date()
+    /// Last change on any device. Sync keeps the newest version of each task.
+    var updatedAt = Date()
 
     static let undatedKey = "undated"
 
@@ -152,6 +154,7 @@ nonisolated struct TaskItem: Codable, Hashable, Sendable, Identifiable {
         self.isAllDay = isAllDay; self.reminderEnabled = reminderEnabled
         self.durationMinutes = durationMinutes; self.repeatRule = repeatRule; self.location = location
         self.subtasks = subtasks; self.completedKeys = completedKeys; self.createdAt = createdAt
+        self.updatedAt = createdAt
     }
 
     /// Tolerates files written before newer fields existed, so existing tasks keep loading.
@@ -172,6 +175,7 @@ nonisolated struct TaskItem: Codable, Hashable, Sendable, Identifiable {
         subtasks = try c.decodeIfPresent([Subtask].self, forKey: .subtasks) ?? []
         completedKeys = try c.decodeIfPresent(Set<String>.self, forKey: .completedKeys) ?? []
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
     }
 
     var isScheduled: Bool { start != nil }

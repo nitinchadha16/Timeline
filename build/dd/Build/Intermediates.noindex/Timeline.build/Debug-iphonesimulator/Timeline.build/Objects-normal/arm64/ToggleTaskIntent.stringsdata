@@ -1,0 +1,32 @@
+{
+  "source": "/Users/nitinchadha/codebase/Timeline/Shared/ToggleTaskIntent.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Toggle Task",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 11
+        }
+      },
+      {
+        "comment": "",
+        "key": "Task ID",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 14
+        }
+      },
+      {
+        "comment": "",
+        "key": "Day",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 15
+        }
+      }
+    ]
+  },
+  "version": 1
+}

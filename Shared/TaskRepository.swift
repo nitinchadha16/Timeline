@@ -16,17 +16,53 @@ nonisolated enum TaskRepository {
 
     static func load() -> [TaskItem] {
         guard let data = try? Data(contentsOf: fileURL) else { return [] }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
         return (try? decoder.decode([TaskItem].self, from: data)) ?? []
     }
 
-    static func save(_ tasks: [TaskItem]) {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
+    /// Persists the list. With `stamp`, any task that differs from what is on disk gets
+    /// `updatedAt = now`, so every writer (app, widgets, reminder actions) marks its edits for sync.
+    /// Sync passes `stamp: false` so versions pulled from other devices keep their own time.
+    static func save(_ tasks: [TaskItem], stamp: Bool = true) {
+        var tasks = tasks
+        if stamp {
+            let onDisk = Dictionary(load().map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            let now = Date()
+            for i in tasks.indices {
+                guard var old = onDisk[tasks[i].id] else {
+                    tasks[i].updatedAt = max(tasks[i].updatedAt, now)
+                    continue
+                }
+                old.updatedAt = tasks[i].updatedAt
+                if old != tasks[i] { tasks[i].updatedAt = now }
+            }
+        }
         guard let data = try? encoder.encode(tasks) else { return }
         try? data.write(to: fileURL, options: .atomic)
     }
+
+    // MARK: Coding (ISO-8601 with milliseconds, so sync can order edits made within a second)
+
+    static let encoder: JSONEncoder = {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .custom { date, encoder in
+            var c = encoder.singleValueContainer()
+            try c.encode(ISODate.string(date))
+        }
+        return e
+    }()
+
+    static let decoder: JSONDecoder = {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .custom { decoder in
+            let c = try decoder.singleValueContainer()
+            let s = try c.decode(String.self)
+            guard let date = ISODate.date(s) else {
+                throw DecodingError.dataCorruptedError(in: c, debugDescription: "Bad date \(s)")
+            }
+            return date
+        }
+        return d
+    }()
 
     /// Toggles completion of a task's occurrence on `dayKey` (or the undated key) and persists.
     /// Returns the updated list.
@@ -100,5 +136,61 @@ nonisolated struct DaySnapshot: Codable, Hashable, Sendable {
             nextStart: next?.start,
             nextTransition: transitions.min()
         )
+    }
+}
+
+// MARK: - ISO dates
+
+/// "2026-11-20T09:30:00.123Z", the same shape as JavaScript's `toISOString()`.
+nonisolated enum ISODate {
+    // ISO8601DateFormatter is documented as thread-safe.
+    nonisolated(unsafe) private static let withMillis: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    nonisolated(unsafe) private static let plain = ISO8601DateFormatter()
+
+    static func string(_ date: Date) -> String { withMillis.string(from: date) }
+
+    /// Accepts dates with or without milliseconds.
+    static func date(_ string: String) -> Date? {
+        let s = string.trimmingCharacters(in: .whitespaces)
+        guard !s.isEmpty else { return nil }
+        return withMillis.date(from: s) ?? plain.date(from: s)
+    }
+}
+
+// MARK: - Sync bookkeeping
+
+/// What has not reached the Google Sheet yet. Kept beside tasks.json.
+nonisolated struct SyncState: Codable, Sendable {
+    /// Local edits with `updatedAt` after this were made since the last successful push.
+    var lastPushAt: Date = .distantPast
+    var lastSyncAt: Date?
+    /// Deleted on this device, waiting to be sent.
+    var tombstones: [UUID: Date] = [:]
+    /// Drawings changed on this device, waiting to be uploaded.
+    var dirtyDrawings: Set<UUID> = []
+    /// The `drawingUpdatedAt` this device last saw or wrote, per task.
+    var drawingStamps: [UUID: Date] = [:]
+
+    private static var url: URL { TaskRepository.fileURL.deletingLastPathComponent().appendingPathComponent("sync.json") }
+
+    static func load() -> SyncState {
+        guard let data = try? Data(contentsOf: url),
+              let state = try? TaskRepository.decoder.decode(SyncState.self, from: data) else { return SyncState() }
+        return state
+    }
+
+    func save() {
+        guard let data = try? TaskRepository.encoder.encode(self) else { return }
+        try? data.write(to: Self.url, options: .atomic)
+    }
+
+    static func update(_ change: (inout SyncState) -> Void) {
+        var state = load()
+        change(&state)
+        state.save()
     }
 }

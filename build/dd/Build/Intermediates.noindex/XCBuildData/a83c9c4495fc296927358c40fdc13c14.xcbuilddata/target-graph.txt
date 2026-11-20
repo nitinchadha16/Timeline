@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'Timeline' in project 'Timeline'
+➜ Explicit dependency on target 'TimelineWidgetsExtension' in project 'Timeline'
+Target 'TimelineWidgetsExtension' in project 'Timeline' (no dependencies)

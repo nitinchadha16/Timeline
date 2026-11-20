@@ -3,9 +3,11 @@ import SwiftUI
 struct TimelineScreen: View {
     @Environment(TaskStore.self) private var store
     @Binding var selectedDay: Date
+    @Binding var filter: TaskCategory?
     var onEdit: (TaskItem) -> Void
+    /// Shows a gear in the header (iPhone). The iPad workspace has Settings in its sidebar.
+    var onSettings: (() -> Void)? = nil
 
-    @State private var filter: TaskCategory?
     @State private var showMonthPicker = false
 
     private let calendar = Calendar.current
@@ -42,7 +44,10 @@ struct TimelineScreen: View {
                     }
                 }
                 .padding(.bottom, 24)
+                .frame(maxWidth: 860)
+                .frame(maxWidth: .infinity)
             }
+            .refreshable { await store.sync() }
             .scrollIndicators(.hidden)
         }
         .sheet(isPresented: $showMonthPicker) {
@@ -75,6 +80,17 @@ struct TimelineScreen: View {
                     .foregroundStyle(Theme.violetSoft)
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(Capsule().fill(Theme.surface2))
+            }
+            if let onSettings {
+                Button(action: onSettings) {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(Theme.surface2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings")
             }
         }
         .padding(.horizontal, 20)
@@ -263,7 +279,7 @@ struct DateStrip: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(isToday && !selected ? Theme.cyanSoft.opacity(0.6) : Theme.hairline, lineWidth: 1)
         )
-        .shadow(color: selected ? Theme.violet.opacity(0.45) : .clear, radius: 12)
+        .shadow(color: selected ? Theme.violet.opacity(0.45) : Theme.cardShadow, radius: 12, y: selected ? 0 : 3)
     }
 }
 
@@ -492,12 +508,12 @@ struct TaskCard: View {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(status == .overdue ? Theme.rose.opacity(0.08) : Theme.surface1.opacity(0.9))
         )
+        // Full-height accent strip, clipped so it follows the card's rounded corners.
         .overlay(alignment: .leading) {
-            Capsule().fill(accent.opacity(done ? 0.35 : 1))
-                .frame(width: 4)
-                .padding(.vertical, 14)
-                .shadow(color: accent.opacity(0.6), radius: done ? 0 : 6)
+            Rectangle().fill(accent.opacity(done ? 0.35 : 1))
+                .frame(width: 5)
         }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .strokeBorder(status == .overdue ? Theme.rose.opacity(0.45)
@@ -507,6 +523,7 @@ struct TaskCard: View {
         .shadow(color: status == .overdue ? Theme.rose.opacity(0.2)
                 : status == .inProgress ? Theme.cyan.opacity(0.2) : .clear,
                 radius: 16, y: 6)
+        .shadow(color: Theme.cardShadow, radius: 12, y: 4)
         .opacity(done ? 0.75 : 1)
     }
 
@@ -619,6 +636,7 @@ private struct PaceCard: View {
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface1))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.hairline))
+        .shadow(color: Theme.cardShadow, radius: 12, y: 4)
         .padding(.top, 8)
     }
 }

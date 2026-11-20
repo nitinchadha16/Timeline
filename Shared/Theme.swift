@@ -4,30 +4,37 @@ import CoreText
 
 /// Obsidian Aurora design tokens (see designs/obsidian_aurora/DESIGN.md).
 nonisolated enum Theme {
+    // Every token resolves per appearance: Obsidian Aurora (dark) / Aurora Light (light).
+
     // Surfaces
-    static let canvas = Color(hex: 0x0B0F17)
-    static let surface1 = Color(hex: 0x131A26)
-    static let surface2 = Color(hex: 0x1A2234)
-    static let surfaceOverlay = Color(hex: 0x242F45)
-    static let hairline = Color.white.opacity(0.08)
+    static let canvas = Color(dark: 0x0B0F17, light: 0xF8FAFC)
+    static let surface1 = Color(dark: 0x131A26, light: 0xFFFFFF)
+    static let surface2 = Color(dark: 0x1A2234, light: 0xF1F5F9)
+    static let surfaceOverlay = Color(dark: 0x242F45, light: 0xE2E8F0)
+    static let hairline = Color(dark: 0xFFFFFF, darkOpacity: 0.08, light: 0x0F172A, lightOpacity: 0.09)
 
     // Text
-    static let textPrimary = Color(hex: 0xF8FAFC)
-    static let textSecondary = Color(hex: 0x94A3B8)
-    static let textTertiary = Color(hex: 0x475569)
+    static let textPrimary = Color(dark: 0xF8FAFC, light: 0x0F172A)
+    static let textSecondary = Color(dark: 0x94A3B8, light: 0x475569)
+    static let textTertiary = Color(dark: 0x475569, light: 0x94A3B8)
 
-    // Jewel accents
-    static let violet = Color(hex: 0x8B5CF6)
-    static let violetSoft = Color(hex: 0xD0BCFF)
-    static let violetDeep = Color(hex: 0x7C3AED)
-    static let cyan = Color(hex: 0x06B6D4)
-    static let cyanSoft = Color(hex: 0x4CD7F6)
-    static let emerald = Color(hex: 0x10B981)
-    static let emeraldSoft = Color(hex: 0x4EDEA3)
-    static let amber = Color(hex: 0xF59E0B)
-    static let rose = Color(hex: 0xF43F5E)
-    static let roseSoft = Color(hex: 0xFFB4AB)
+    // Jewel accents ("soft" variants are the readable-on-canvas tone of each accent)
+    static let violet = Color(dark: 0x8B5CF6, light: 0x7C3AED)
+    static let violetSoft = Color(dark: 0xD0BCFF, light: 0x6D28D9)
+    static let violetDeep = Color(dark: 0x7C3AED, light: 0x6D28D9)
+    /// Text/icons placed on a `violetSoft` fill.
+    static let onViolet = Color(dark: 0x23005C, light: 0xFFFFFF)
+    static let cyan = Color(dark: 0x06B6D4, light: 0x0891B2)
+    static let cyanSoft = Color(dark: 0x4CD7F6, light: 0x0E7490)
+    static let emerald = Color(dark: 0x10B981, light: 0x059669)
+    static let emeraldSoft = Color(dark: 0x4EDEA3, light: 0x047857)
+    static let amber = Color(dark: 0xF59E0B, light: 0xB45309)
+    static let rose = Color(dark: 0xF43F5E, light: 0xE11D48)
+    static let roseSoft = Color(dark: 0xFFB4AB, light: 0xBE123C)
     static let roseDeep = Color(hex: 0x93000A)
+
+    /// Card shadow: invisible on dark (glows do the work), soft ambient lift on light.
+    static let cardShadow = Color(dark: 0x000000, darkOpacity: 0, light: 0x0F172A, lightOpacity: 0.06)
 
     static func color(for category: TaskCategory) -> Color {
         switch category {
@@ -106,12 +113,30 @@ nonisolated enum Theme {
 }
 
 extension Color {
+    /// A color that switches with the resolved appearance (follows the in-app Appearance setting).
+    nonisolated init(dark: UInt32, darkOpacity: Double = 1, light: UInt32, lightOpacity: Double = 1) {
+        self.init(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(hex: dark, alpha: darkOpacity)
+                : UIColor(hex: light, alpha: lightOpacity)
+        })
+    }
+
     nonisolated init(hex: UInt32, opacity: Double = 1) {
         self.init(.sRGB,
                   red: Double((hex >> 16) & 0xFF) / 255,
                   green: Double((hex >> 8) & 0xFF) / 255,
                   blue: Double(hex & 0xFF) / 255,
                   opacity: opacity)
+    }
+}
+
+extension UIColor {
+    nonisolated convenience init(hex: UInt32, alpha: Double = 1) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                  green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255,
+                  alpha: alpha)
     }
 }
 

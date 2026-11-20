@@ -1,0 +1,360 @@
+{
+  "source": "/Users/nitinchadha/codebase/Timeline/Timeline/TaskEditorView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "New %@",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 124
+        }
+      },
+      {
+        "comment": "",
+        "key": "Edit %@",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 124
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete this %@?",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 138
+        }
+      },
+      {
+        "comment": "",
+        "key": "Use %@ as title",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 187
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cancel",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 128
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 131
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete All Occurrences",
+        "location": {
+          "startingColumn": 54,
+          "startingLine": 140
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete",
+        "location": {
+          "startingColumn": 81,
+          "startingLine": 140
+        }
+      },
+      {
+        "comment": "",
+        "key": "Write with Apple Pencil",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 156
+        }
+      },
+      {
+        "comment": "",
+        "key": "Handwrite",
+        "location": {
+          "startingColumn": 93,
+          "startingLine": 156
+        }
+      },
+      {
+        "comment": "",
+        "key": "Use as title:",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 177
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notes",
+        "location": {
+          "startingColumn": 59,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 246
+        }
+      },
+      {
+        "comment": "",
+        "key": "Meeting title",
+        "location": {
+          "startingColumn": 55,
+          "startingLine": 247
+        }
+      },
+      {
+        "comment": "",
+        "key": "What needs doing?",
+        "location": {
+          "startingColumn": 73,
+          "startingLine": 247
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Location or link",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 263
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 262
+        }
+      },
+      {
+        "comment": "",
+        "key": "No date — this task will stay in your Inbox.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 293
+        }
+      },
+      {
+        "comment": "",
+        "key": "No time — this will show at the top of the day, under the filters.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 324
+        }
+      },
+      {
+        "comment": "",
+        "key": "Date",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 309
+        }
+      },
+      {
+        "comment": "",
+        "key": "Schedule",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 286
+        }
+      },
+      {
+        "comment": "",
+        "key": "Schedule",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 288
+        }
+      },
+      {
+        "comment": "",
+        "key": "Finishes at %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 300
+        }
+      },
+      {
+        "comment": "",
+        "key": "Set a time",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 319
+        }
+      },
+      {
+        "comment": "",
+        "key": "Start",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 334
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remind me",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 381
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ends on",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 524
+        }
+      },
+      {
+        "comment": "",
+        "key": "Repeat",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 471
+        }
+      },
+      {
+        "comment": "",
+        "key": "Every",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 493
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unit",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 501
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 496
+        }
+      },
+      {
+        "comment": "",
+        "key": "End repeat",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 520
+        }
+      },
+      {
+        "comment": "",
+        "key": "Checklist",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 556
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld / %lld complete",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 559
+        }
+      },
+      {
+        "comment": "",
+        "key": "Subtask",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 569
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add subtask",
+        "location": {
+          "startingColumn": 63,
+          "startingLine": 586
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 586
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete %@",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 605
+        }
+      },
+      {
+        "comment": "",
+        "key": "“%@”",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 688
+        }
+      },
+      {
+        "comment": "",
+        "key": "Read from your handwriting",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 680
+        }
+      },
+      {
+        "comment": "",
+        "key": "Filled",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 682
+        }
+      },
+      {
+        "comment": "",
+        "key": "Added to Notes",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 703
+        }
+      },
+      {
+        "comment": "",
+        "key": "Use as Notes",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 703
+        }
+      }
+    ]
+  },
+  "version": 1
+}

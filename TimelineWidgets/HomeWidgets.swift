@@ -7,6 +7,8 @@ struct TodayTimelineWidget: Widget {
         StaticConfiguration(kind: "TodayTimeline", provider: DayProvider()) { entry in
             TodayWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
+                // Widgets are designed for the dark Obsidian Aurora palette.
+                .environment(\.colorScheme, .dark)
         }
         .configurationDisplayName("Today's Timeline")
         .description("Your day at a glance. Pending items stay highlighted until you tick them.")
@@ -182,7 +184,8 @@ struct SmallTimelineView: View {
     var entry: DayEntry
 
     var body: some View {
-        let items = entry.visible(limit: 4)
+        // 3 tasks + the NOW row is what fits in the square without overflowing.
+        let items = entry.visible(limit: 3)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
                 Image(systemName: "list.bullet.rectangle")
@@ -199,8 +202,20 @@ struct SmallTimelineView: View {
                     .font(Theme.body(12, 600)).foregroundStyle(Theme.textSecondary)
                 Spacer()
             } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(items) { smallRow($0) }
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(rows(items, now: entry.date)) { row in
+                        switch row {
+                        case .now:
+                            HStack(spacing: 6) {
+                                Circle().fill(Theme.cyanSoft).frame(width: 7, height: 7)
+                                    .shadow(color: Theme.cyanSoft, radius: 3)
+                                    .frame(width: 18)
+                                NowRow(date: entry.date, compact: true)
+                            }
+                        case .item(let o):
+                            smallRow(o)
+                        }
+                    }
                 }
                 .background(alignment: .leading) {
                     Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1.5).padding(.leading, 8.25)
@@ -242,28 +257,30 @@ struct MediumTimelineView: View {
     var entry: DayEntry
 
     var body: some View {
-        let items = entry.visible(limit: 4)
+        // 3 tasks + the NOW row is the most that fits; a 4th pushed content past the edges.
+        let items = entry.visible(limit: 3)
         HStack(spacing: 14) {
             // Left: summary
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 5) {
-                    Image(systemName: "clock.fill").font(.system(size: 12)).foregroundStyle(Theme.violetSoft)
-                    Text("Today").font(Theme.display(14, 650)).foregroundStyle(Theme.textPrimary)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "clock.fill").font(.system(size: 12)).foregroundStyle(Theme.violetSoft)
+                        Text("Today").font(Theme.display(14, 650)).foregroundStyle(Theme.textPrimary)
+                    }
+                    Text(entry.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                        .font(Theme.body(11, 600)).foregroundStyle(Theme.textSecondary)
                 }
-                Text(entry.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
-                    .font(Theme.body(11, 600)).foregroundStyle(Theme.textSecondary)
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
                 ProgressRing(done: entry.doneCount, total: entry.totalCount, status: entry.snapshot.status)
-                    .frame(width: 58, height: 58)
-                Spacer(minLength: 0)
+                    .frame(width: 50, height: 50)
+                Spacer(minLength: 4)
                 StatusPill(entry: entry)
             }
             .frame(width: 84, alignment: .leading)
-            .padding(.vertical, 4)
             .padding(.leading, 4)
 
             // Right: rows
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 if items.isEmpty {
                     Spacer()
                     Text("Nothing scheduled today").font(Theme.body(13, 600)).foregroundStyle(Theme.textSecondary)
@@ -278,10 +295,11 @@ struct MediumTimelineView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .padding(.vertical, 4)
             .padding(.trailing, 4)
         }
         .padding(.horizontal, 4)
+        .padding(.vertical, 6)
+        .frame(maxHeight: .infinity)
     }
 
     private func mediumRow(_ o: Occurrence) -> some View {
@@ -304,7 +322,7 @@ struct MediumTimelineView: View {
                 TagPill(text: "Late", color: Theme.roseSoft)
             }
         }
-        .padding(.vertical, 2).padding(.horizontal, 6)
+        .padding(.vertical, 1).padding(.horizontal, 6)
         .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
             .fill(status == .overdue ? Theme.rose.opacity(0.12) : .clear))
     }

@@ -6,6 +6,8 @@ struct LockScreenTimelineWidget: Widget {
         StaticConfiguration(kind: "LockScreenTimeline", provider: DayProvider()) { entry in
             LockScreenView(entry: entry)
                 .containerBackground(for: .widget) { Color.clear }
+                // Widgets are designed for the dark Obsidian Aurora palette.
+                .environment(\.colorScheme, .dark)
         }
         .configurationDisplayName("Timeline")
         .description("Progress and what's pending, on your Lock Screen.")

@@ -6,15 +6,17 @@ import WidgetKit
 struct TimelineApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store = TaskStore()
+    @AppStorage(SettingsKey.appearance) private var appearance: AppearanceMode = .system
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(appearance.colorScheme)
                 .onReceive(NotificationCenter.default.publisher(for: .tasksChangedExternally)) { _ in
                     store.reload()
+                    store.scheduleSync()
                 }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     guard phase == .active else { return }
@@ -24,6 +26,7 @@ struct TimelineApp: App {
                         await TaskReminders.requestAuthorization()
                         await TaskReminders.reschedule(tasks: tasks)
                     }
+                    Task { await store.sync() }
                 }
         }
     }
