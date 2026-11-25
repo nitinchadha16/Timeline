@@ -12,6 +12,8 @@ final class TaskStore {
     private var isSyncing = false
     private var syncAgain = false
     private var debounce: Task<Void, Never>?
+    /// Notes ride along with every sync.
+    @ObservationIgnored weak var noteStore: NoteStore?
 
     init() {
         if TaskRepository.hasStore {
@@ -165,6 +167,7 @@ extension TaskStore {
             for task in tasks { DrawingStore.delete(task.id, markDirty: false) }
             tasks = []
             persistMerged()
+            for note in noteStore?.notes ?? [] { noteStore?.removeRemote(note.id) }
         } else {
             state.dirtyDrawings = Set(tasks.map(\.id).filter { DrawingStore.load($0) != nil })
         }
@@ -238,10 +241,62 @@ extension TaskStore {
         }
 
         try await syncDrawings(service, rows: rows)
+        if let noteStore { try await syncNotes(service, store: noteStore) }
 
         let now = Date()
         SyncState.update { $0.lastSyncAt = now }
         lastSyncAt = now
+    }
+
+    /// Same rules as tasks: newest `updatedAt` wins, deletions travel as tombstones. Only notes
+    /// that changed are downloaded.
+    private func syncNotes(_ service: SyncService, store: NoteStore) async throws {
+        let state = SyncState.load()
+        let started = Date()
+        let pushed = store.notes.filter { $0.updatedAt > state.notesLastPushAt }
+        let sentTombstones = state.noteTombstones
+        let rows = try await service.syncNotes(
+            changes: pushed.map { $0.sheetRow.merging(["content": $0.syncContent]) { a, _ in a } },
+            deletes: sentTombstones.map { ["id": $0.key.uuidString, "deletedAt": ISODate.string($0.value)] })
+
+        let pushedIDs = Set(pushed.map(\.id))
+        var remoteIDs = Set<UUID>()
+        let freshTombstones = SyncState.load().noteTombstones
+        for row in rows {
+            guard let id = row["id"].flatMap(UUID.init(uuidString:)) else { continue }
+            remoteIDs.insert(id)
+            let remoteTime = row["updatedAt"].flatMap(ISODate.date) ?? .distantPast
+            let local = store.note(id: id)
+            if row["deleted"]?.uppercased() == "TRUE" {
+                if let local, local.updatedAt <= remoteTime { store.removeRemote(id) }
+                continue
+            }
+            guard freshTombstones[id] == nil else { continue }
+            if let local, local.updatedAt >= remoteTime { continue }
+            let content = try await service.noteContent(id: id)
+            // The note may have been edited while downloading; the local edit wins then.
+            if let current = store.note(id: id), current.updatedAt > remoteTime { continue }
+            if let note = Note(content: content, row: row) {
+                store.applyRemote(note)
+            } else if content.isEmpty {
+                // A row typed into the sheet by hand: a text-only note.
+                var note = local ?? Note(id: id)
+                note.title = row["title"] ?? note.title
+                note.text = row["text"] ?? note.text
+                note.pinned = ["true", "yes", "1"].contains(row["pinned"]?.lowercased() ?? "")
+                note.updatedAt = remoteTime
+                if !note.isEmpty { store.applyRemote(note) }
+            }
+        }
+        // Rows removed from the sheet by hand.
+        for note in store.notes where !remoteIDs.contains(note.id) && !pushedIDs.contains(note.id)
+            && note.updatedAt <= state.notesLastPushAt {
+            store.removeRemote(note.id)
+        }
+        SyncState.update {
+            $0.notesLastPushAt = started
+            for (id, date) in sentTombstones where $0.noteTombstones[id] == date { $0.noteTombstones[id] = nil }
+        }
     }
 
     private func syncDrawings(_ service: SyncService, rows: [SheetRow]) async throws {

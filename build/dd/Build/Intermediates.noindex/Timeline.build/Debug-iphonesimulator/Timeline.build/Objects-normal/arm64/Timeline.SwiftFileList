@@ -1,4 +1,9 @@
+/Users/nitinchadha/codebase/Timeline/Timeline/CalendarScan.swift
+/Users/nitinchadha/codebase/Timeline/Timeline/CalendarScanParser.swift
 /Users/nitinchadha/codebase/Timeline/Timeline/InboxScreen.swift
+/Users/nitinchadha/codebase/Timeline/Timeline/NoteBoard.swift
+/Users/nitinchadha/codebase/Timeline/Timeline/NoteModels.swift
+/Users/nitinchadha/codebase/Timeline/Timeline/NotesScreen.swift
 /Users/nitinchadha/codebase/Timeline/Timeline/RootView.swift
 /Users/nitinchadha/codebase/Timeline/Timeline/SampleData.swift
 /Users/nitinchadha/codebase/Timeline/Timeline/ScribbleInput.swift
@@ -7,10 +12,10 @@
 /Users/nitinchadha/codebase/Timeline/Timeline/TaskEditorView.swift
 /Users/nitinchadha/codebase/Timeline/Timeline/TaskStore.swift
 /Users/nitinchadha/codebase/Timeline/Timeline/TimelineApp.swift
+/Users/nitinchadha/codebase/Timeline/Timeline/TimelineScreen.swift
 /Users/nitinchadha/codebase/Timeline/Shared/TaskModels.swift
 /Users/nitinchadha/codebase/Timeline/Shared/TaskReminders.swift
 /Users/nitinchadha/codebase/Timeline/Shared/TaskRepository.swift
 /Users/nitinchadha/codebase/Timeline/Shared/Theme.swift
 /Users/nitinchadha/codebase/Timeline/Shared/ToggleTaskIntent.swift
-/Users/nitinchadha/codebase/Timeline/Timeline/TimelineScreen.swift
 /Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/DerivedSources/GeneratedAssetSymbols.swift

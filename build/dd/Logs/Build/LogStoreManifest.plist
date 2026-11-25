@@ -6,7 +6,7 @@
 	<integer>12</integer>
 	<key>logs</key>
 	<dict>
-		<key>382CEB92-0394-4C5B-888A-226FF378A967</key>
+		<key>194B02CA-66CC-4DFD-9C40-1DB67FB44D16</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -15,7 +15,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>382CEB92-0394-4C5B-888A-226FF378A967.xcactivitylog</string>
+			<string>194B02CA-66CC-4DFD-9C40-1DB67FB44D16.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -29,7 +29,7 @@
 				<key>totalNumberOfTestFailures</key>
 				<integer>0</integer>
 				<key>totalNumberOfWarnings</key>
-				<integer>1</integer>
+				<integer>2</integer>
 			</dict>
 			<key>schemeIdentifier-containerName</key>
 			<string>Timeline project</string>
@@ -40,15 +40,15 @@
 			<key>signature</key>
 			<string>Building project Timeline with scheme Timeline</string>
 			<key>timeStartedRecording</key>
-			<real>816870199.89156401</real>
+			<real>816896402.67033398</real>
 			<key>timeStoppedRecording</key>
-			<real>816870206.84454405</real>
+			<real>816896413.878896</real>
 			<key>title</key>
 			<string>Building project Timeline with scheme Timeline</string>
 			<key>uniqueIdentifier</key>
-			<string>382CEB92-0394-4C5B-888A-226FF378A967</string>
+			<string>194B02CA-66CC-4DFD-9C40-1DB67FB44D16</string>
 		</dict>
-		<key>A3D63988-B044-423E-823A-7B5DFE08B65E</key>
+		<key>288F8A4F-503C-4FEF-9817-C5D6EA89073B</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -57,7 +57,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>A3D63988-B044-423E-823A-7B5DFE08B65E.xcactivitylog</string>
+			<string>288F8A4F-503C-4FEF-9817-C5D6EA89073B.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -71,7 +71,7 @@
 				<key>totalNumberOfTestFailures</key>
 				<integer>0</integer>
 				<key>totalNumberOfWarnings</key>
-				<integer>1</integer>
+				<integer>2</integer>
 			</dict>
 			<key>schemeIdentifier-containerName</key>
 			<string>Timeline project</string>
@@ -82,13 +82,13 @@
 			<key>signature</key>
 			<string>Building project Timeline with scheme Timeline</string>
 			<key>timeStartedRecording</key>
-			<real>816872050.43584895</real>
+			<real>816896453.85584998</real>
 			<key>timeStoppedRecording</key>
-			<real>816872058.54508698</real>
+			<real>816896462.17864299</real>
 			<key>title</key>
 			<string>Building project Timeline with scheme Timeline</string>
 			<key>uniqueIdentifier</key>
-			<string>A3D63988-B044-423E-823A-7B5DFE08B65E</string>
+			<string>288F8A4F-503C-4FEF-9817-C5D6EA89073B</string>
 		</dict>
 	</dict>
 </dict>

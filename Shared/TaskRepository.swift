@@ -174,6 +174,24 @@ nonisolated struct SyncState: Codable, Sendable {
     var dirtyDrawings: Set<UUID> = []
     /// The `drawingUpdatedAt` this device last saw or wrote, per task.
     var drawingStamps: [UUID: Date] = [:]
+    /// Notes edited after this were changed since the last successful push.
+    var notesLastPushAt: Date = .distantPast
+    /// Notes deleted on this device, waiting to be sent.
+    var noteTombstones: [UUID: Date] = [:]
+
+    init() {}
+
+    /// Lenient, so a file written by an older version keeps its state.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        lastPushAt = try c.decodeIfPresent(Date.self, forKey: .lastPushAt) ?? .distantPast
+        lastSyncAt = try c.decodeIfPresent(Date.self, forKey: .lastSyncAt)
+        tombstones = try c.decodeIfPresent([UUID: Date].self, forKey: .tombstones) ?? [:]
+        dirtyDrawings = try c.decodeIfPresent(Set<UUID>.self, forKey: .dirtyDrawings) ?? []
+        drawingStamps = try c.decodeIfPresent([UUID: Date].self, forKey: .drawingStamps) ?? [:]
+        notesLastPushAt = try c.decodeIfPresent(Date.self, forKey: .notesLastPushAt) ?? .distantPast
+        noteTombstones = try c.decodeIfPresent([UUID: Date].self, forKey: .noteTombstones) ?? [:]
+    }
 
     private static var url: URL { TaskRepository.fileURL.deletingLastPathComponent().appendingPathComponent("sync.json") }
 

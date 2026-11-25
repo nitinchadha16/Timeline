@@ -1,0 +1,23 @@
+{
+  "/Users/nitinchadha/codebase/Timeline/Timeline/SettingsScreen.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SettingsScreen.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SettingsScreen.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SettingsScreen.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SettingsScreen.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SettingsScreen.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/SyncService.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SyncService.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SyncService.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SyncService.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SyncService.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SyncService.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/TaskEditorView.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskEditorView.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskEditorView.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskEditorView.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskEditorView.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskEditorView.swiftdeps"
+  }
+}

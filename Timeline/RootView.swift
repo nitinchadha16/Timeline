@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum AppTab: Hashable { case timeline, inbox, settings }
+enum AppTab: Hashable { case timeline, inbox, notes, settings }
 
 /// Routes "add" and "edit" requests to the editor sheet.
 struct EditorRequest: Identifiable {
@@ -17,12 +17,16 @@ struct RootView: View {
     @State private var filter: TaskCategory?
     @State private var editor: EditorRequest?
     @State private var showSettings = false
+    @State private var showScan = false
+    @AppStorage(SettingsKey.calendarScan) private var calendarScan = true
+
+    private var onScan: (() -> Void)? { calendarScan ? { showScan = true } : nil }
 
     var body: some View {
         Group {
             if sizeClass == .regular {
                 WorkspaceView(tab: $tab, selectedDay: $selectedDay, filter: $filter,
-                              onEdit: edit, onAdd: addNew)
+                              onEdit: edit, onAdd: addNew, onScan: onScan)
             } else {
                 compact
             }
@@ -33,6 +37,7 @@ struct RootView: View {
             let args = UserDefaults.standard
             switch args.string(forKey: "uiTab") {
             case "inbox": tab = .inbox
+            case "notes": tab = .notes
             case "settings": if sizeClass == .regular { tab = .settings } else { showSettings = true }
             default: break
             }
@@ -43,6 +48,12 @@ struct RootView: View {
             TaskEditorView(original: request.task, isNew: request.isNew)
                 .presentationDetents([.large])
                 .presentationSizing(.page)
+                .presentationCornerRadius(32)
+                .presentationBackground(Theme.canvas)
+        }
+        .sheet(isPresented: $showScan) {
+            CalendarScanView()
+                .presentationDetents([.large])
                 .presentationCornerRadius(32)
                 .presentationBackground(Theme.canvas)
         }
@@ -63,14 +74,17 @@ struct RootView: View {
                 switch tab {
                 case .inbox:
                     InboxScreen(onEdit: edit, onSettings: { showSettings = true })
+                case .notes:
+                    NotesScreen(onSettings: { showSettings = true })
                 case .timeline, .settings:
                     TimelineScreen(selectedDay: $selectedDay, filter: $filter, onEdit: edit,
-                                   onSettings: { showSettings = true })
+                                   onSettings: { showSettings = true }, onScan: onScan)
                 }
             }
             .safeAreaPadding(.bottom, 84)
 
-            BottomBar(tab: $tab, inboxCount: store.openInboxCount, onAdd: addNew)
+            BottomBar(tab: $tab, inboxCount: store.openInboxCount, onAdd: addNew,
+                      onSettings: { showSettings = true })
                 .padding(.horizontal, 20)
                 .padding(.bottom, 4)
         }
@@ -99,12 +113,13 @@ private struct WorkspaceView: View {
     @Binding var filter: TaskCategory?
     var onEdit: (TaskItem) -> Void
     var onAdd: () -> Void
+    var onScan: (() -> Void)?
 
     @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(tab: $tab, selectedDay: $selectedDay, filter: $filter, onAdd: onAdd)
+            Sidebar(tab: $tab, selectedDay: $selectedDay, filter: $filter, onAdd: onAdd, onScan: onScan)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 290, max: 320)
                 .toolbar(.hidden, for: .navigationBar)
         } detail: {
@@ -143,7 +158,7 @@ private struct WorkspaceView: View {
         case .timeline:
             GeometryReader { geo in
                 HStack(alignment: .top, spacing: 0) {
-                    TimelineScreen(selectedDay: $selectedDay, filter: $filter, onEdit: onEdit)
+                    TimelineScreen(selectedDay: $selectedDay, filter: $filter, onEdit: onEdit, onScan: onScan)
                         .frame(maxWidth: .infinity)
                     if geo.size.width >= 880 {
                         InboxScreen(onEdit: onEdit, isPanel: true)
@@ -161,6 +176,8 @@ private struct WorkspaceView: View {
             }
         case .inbox:
             InboxScreen(onEdit: onEdit)
+        case .notes:
+            NotesScreen()
         case .settings:
             SettingsScreen()
         }
@@ -173,6 +190,7 @@ private struct Sidebar: View {
     @Binding var selectedDay: Date
     @Binding var filter: TaskCategory?
     var onAdd: () -> Void
+    var onScan: (() -> Void)?
     @AppStorage(SettingsKey.handwritingEnabled) private var handwritingEnabled = true
 
     var body: some View {
@@ -191,11 +209,24 @@ private struct Sidebar: View {
                         .shadow(color: Theme.violet.opacity(0.35), radius: 12, y: 4)
                 }
                 .buttonStyle(.plain)
+                if let onScan {
+                    Button(action: onScan) {
+                        Label("Scan Teams Calendar", systemImage: "calendar.badge.plus")
+                            .font(Theme.body(14, 700))
+                            .foregroundStyle(Theme.violetSoft)
+                            .frame(maxWidth: .infinity).frame(height: 40)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Theme.violet.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, -10)
+                }
 
                 VStack(alignment: .leading, spacing: 4) {
                     sectionTitle("Navigate")
                     navRow(.timeline, "Timeline", "clock")
                     navRow(.inbox, "Inbox", "tray", badge: store.openInboxCount)
+                    navRow(.notes, "Notes", "doc.text")
                     navRow(.settings, "Settings", "gearshape")
                 }
 
@@ -319,10 +350,12 @@ private struct BottomBar: View {
     @Binding var tab: AppTab
     var inboxCount: Int
     var onAdd: () -> Void
+    var onSettings: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             item(.timeline, "Timeline", "clock")
+            item(.notes, "Notes", "doc.text")
             Button(action: onAdd) {
                 Image(systemName: "plus")
                     .font(.system(size: 26, weight: .semibold))
@@ -337,6 +370,17 @@ private struct BottomBar: View {
             .offset(y: -18)
             .accessibilityLabel("Add task or meeting")
             item(.inbox, "Inbox", "tray", badge: inboxCount)
+            Button(action: onSettings) {
+                VStack(spacing: 4) {
+                    Image(systemName: "gearshape").font(.system(size: 20, weight: .medium))
+                    Text("Settings").font(Theme.body(11, 650))
+                    Circle().fill(.clear).frame(width: 4, height: 4)
+                }
+                .foregroundStyle(Theme.textSecondary)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
         .frame(height: 68)
         .glassEffect(.regular.tint(Theme.surface1.opacity(0.85)), in: Capsule())

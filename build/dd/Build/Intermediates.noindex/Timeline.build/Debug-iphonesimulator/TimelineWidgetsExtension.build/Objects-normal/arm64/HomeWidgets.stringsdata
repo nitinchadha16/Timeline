@@ -79,7 +79,7 @@
         "key": "Nothing scheduled today",
         "location": {
           "startingColumn": 22,
-          "startingLine": 377
+          "startingLine": 376
         }
       },
       {
@@ -87,31 +87,15 @@
         "key": "Today's Flow",
         "location": {
           "startingColumn": 26,
-          "startingLine": 367
+          "startingLine": 366
         }
       },
       {
         "comment": "",
-        "key": "%@ • %lld items",
+        "key": "%@ • %lld/%lld done",
         "location": {
           "startingColumn": 26,
-          "startingLine": 368
-        }
-      },
-      {
-        "comment": "",
-        "key": "%lld/%lld done",
-        "location": {
-          "startingColumn": 22,
-          "startingLine": 407
-        }
-      },
-      {
-        "comment": "",
-        "key": "TAP BOXES TO RESOLVE",
-        "location": {
-          "startingColumn": 23,
-          "startingLine": 404
+          "startingLine": 367
         }
       },
       {

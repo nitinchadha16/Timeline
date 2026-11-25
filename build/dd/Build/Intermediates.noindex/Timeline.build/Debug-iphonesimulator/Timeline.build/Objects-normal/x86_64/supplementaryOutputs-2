@@ -1,0 +1,23 @@
+{
+  "/Users/nitinchadha/codebase/Timeline/Timeline/NoteBoard.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteBoard.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteBoard.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteBoard.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteBoard.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteBoard.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/NoteModels.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteModels.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteModels.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteModels.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteModels.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NoteModels.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/NotesScreen.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NotesScreen.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NotesScreen.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NotesScreen.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NotesScreen.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/NotesScreen.swiftdeps"
+  }
+}

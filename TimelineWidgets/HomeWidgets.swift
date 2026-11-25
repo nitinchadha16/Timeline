@@ -355,7 +355,6 @@ struct LargeTimelineView: View {
     var entry: DayEntry
 
     var body: some View {
-        let items = entry.visible(limit: 6)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "clock")
@@ -365,47 +364,48 @@ struct LargeTimelineView: View {
                     .background(Circle().fill(Theme.violetSoft))
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Today's Flow").font(Theme.display(18, 650)).foregroundStyle(Theme.textPrimary)
-                    Text("\(entry.date.formatted(.dateTime.month(.abbreviated).day())) • \(entry.totalCount) items")
+                    Text("\(entry.date.formatted(.dateTime.month(.abbreviated).day())) • \(entry.doneCount)/\(entry.totalCount) done")
                         .font(Theme.body(11, 600)).foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
                 StatusPill(entry: entry)
             }
 
-            if items.isEmpty {
+            if entry.visible(limit: 1).isEmpty {
                 Spacer()
                 Text("Nothing scheduled today").font(Theme.body(14, 600)).foregroundStyle(Theme.textSecondary)
                     .frame(maxWidth: .infinity)
                 Spacer()
             } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(rows(items, now: entry.date)) { row in
-                        switch row {
-                        case .now:
-                            HStack(spacing: 10) {
-                                Circle().fill(Theme.cyanSoft).frame(width: 10, height: 10)
-                                    .shadow(color: Theme.cyanSoft, radius: 4)
-                                    .frame(width: 24)
-                                NowRow(date: entry.date)
-                            }
-                        case .item(let o):
-                            largeRow(o)
-                        }
+                // As many rows as the widget's height allows, the list reaching the bottom edge.
+                ViewThatFits(in: .vertical) {
+                    ForEach([9, 8, 7, 6, 5, 4], id: \.self) { limit in
+                        list(entry.visible(limit: limit))
                     }
                 }
+                .frame(maxHeight: .infinity, alignment: .top)
                 .background(alignment: .leading) {
                     Rectangle().fill(Color.white.opacity(0.1)).frame(width: 1.5).padding(.leading, 11.25)
-                        .padding(.vertical, 12)
+                        .padding(.top, 12)
                 }
-                Spacer(minLength: 0)
             }
+        }
+    }
 
-            HStack {
-                Label("TAP BOXES TO RESOLVE", systemImage: "hand.tap")
-                    .font(Theme.body(10, 750)).foregroundStyle(Theme.cyanSoft)
-                Spacer()
-                Text("\(entry.doneCount)/\(entry.totalCount) done")
-                    .font(Theme.body(11, 650)).foregroundStyle(Theme.textSecondary)
+    private func list(_ items: [Occurrence]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(rows(items, now: entry.date)) { row in
+                switch row {
+                case .now:
+                    HStack(spacing: 10) {
+                        Circle().fill(Theme.cyanSoft).frame(width: 10, height: 10)
+                            .shadow(color: Theme.cyanSoft, radius: 4)
+                            .frame(width: 24)
+                        NowRow(date: entry.date)
+                    }
+                case .item(let o):
+                    largeRow(o)
+                }
             }
         }
     }

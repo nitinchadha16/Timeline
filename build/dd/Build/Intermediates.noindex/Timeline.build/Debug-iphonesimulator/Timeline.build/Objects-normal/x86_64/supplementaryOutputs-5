@@ -1,0 +1,23 @@
+{
+  "/Users/nitinchadha/codebase/Timeline/Timeline/TaskStore.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TaskStore.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TaskStore.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TaskStore.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TaskStore.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TaskStore.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/TimelineApp.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineApp.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineApp.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineApp.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineApp.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineApp.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/TimelineScreen.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineScreen.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineScreen.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineScreen.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineScreen.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/x86_64/TimelineScreen.swiftdeps"
+  }
+}

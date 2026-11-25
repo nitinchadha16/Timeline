@@ -1,0 +1,168 @@
+{
+  "source": "/Users/nitinchadha/codebase/Timeline/Timeline/SettingsScreen.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 94
+        }
+      },
+      {
+        "comment": "",
+        "key": "Settings",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 81
+        }
+      },
+      {
+        "comment": "",
+        "key": "Make Timeline yours",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 82
+        }
+      },
+      {
+        "comment": "",
+        "key": "Matches your device. Switches automatically with iOS Dark Mode.",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 112
+        }
+      },
+      {
+        "comment": "",
+        "key": "Always use the %@ theme.",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 113
+        }
+      },
+      {
+        "comment": "",
+        "key": "Version",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 156
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ appearance",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 239
+        }
+      },
+      {
+        "comment": "",
+        "key": "This sheet already has %lld tasks",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 299
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop syncing this device?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 308
+        }
+      },
+      {
+        "comment": "",
+        "key": "Use the sheet’s tasks and notes here",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 302
+        }
+      },
+      {
+        "comment": "",
+        "key": "Merge with this device’s tasks and notes",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 303
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cancel",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 304
+        }
+      },
+      {
+        "comment": "",
+        "key": "Choose “Use the sheet’s” when this device only has sample tasks. It replaces this device’s tasks and notes.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 306
+        }
+      },
+      {
+        "comment": "",
+        "key": "Disconnect",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 309
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tasks and notes stay on this device and in the sheet.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 314
+        }
+      },
+      {
+        "comment": "",
+        "key": "Disconnect",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 339
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sync now",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 334
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keep tasks and notes in step across your iPhone, iPad and a browser through a Google Sheet you own. Free, with no account other than Google. Setup steps are in AppsScript/Code.gs.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 374
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connecting…",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 389
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connect",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 389
+        }
+      }
+    ]
+  },
+  "version": 1
+}

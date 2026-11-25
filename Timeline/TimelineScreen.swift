@@ -7,6 +7,8 @@ struct TimelineScreen: View {
     var onEdit: (TaskItem) -> Void
     /// Shows a gear in the header (iPhone). The iPad workspace has Settings in its sidebar.
     var onSettings: (() -> Void)? = nil
+    /// Opens the Teams calendar scanner; nil hides the button (turned off in Settings).
+    var onScan: (() -> Void)? = nil
 
     @State private var showMonthPicker = false
 
@@ -80,6 +82,17 @@ struct TimelineScreen: View {
                     .foregroundStyle(Theme.violetSoft)
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(Capsule().fill(Theme.surface2))
+            }
+            if let onScan {
+                Button(action: onScan) {
+                    Image(systemName: "calendar.badge.plus")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.violetSoft)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(Theme.surface2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Scan Teams calendar")
             }
             if let onSettings {
                 Button(action: onSettings) {

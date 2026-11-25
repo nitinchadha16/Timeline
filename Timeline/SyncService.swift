@@ -53,6 +53,22 @@ struct SyncService {
         return res.data ?? ""
     }
 
+    /// Notes: rows go to the "Notes" tab, each change's `content` (the whole note) to Drive.
+    func syncNotes(changes: [SheetRow], deletes: [SheetRow]) async throws -> [SheetRow] {
+        do {
+            let res: SyncResponse = try await post(["action": "syncNotes", "changes": changes, "deletes": deletes])
+            return res.rows ?? []
+        } catch SyncError.server(let message) where message.contains("Unknown action") {
+            throw SyncError.server("Tasks synced. To sync notes too, update the Apps Script with the new Code.gs and deploy a new version.")
+        }
+    }
+
+    /// The whole note (base64 JSON) as last uploaded.
+    func noteContent(id: UUID) async throws -> String {
+        let res: DrawingResponse = try await get(["action": "noteContent", "id": id.uuidString])
+        return res.data ?? ""
+    }
+
     // MARK: Transport
 
     private func get<T: Decodable & ServerReply>(_ query: [String: String]) async throws -> T {
@@ -153,6 +169,42 @@ extension TaskItem {
                   completedKeys: Set(json("completedKeys", [String].self) ?? []),
                   createdAt: created)
         updatedAt = r["updatedAt"].flatMap(ISODate.date) ?? created
+    }
+}
+
+// MARK: - Note ↔ row
+
+extension Note {
+    /// A sheet cell holds at most 50,000 characters.
+    static let sheetTextLimit = 45_000
+
+    /// Readable columns for the sheet; the full note travels as `content`.
+    var sheetRow: SheetRow {
+        [
+            "id": id.uuidString,
+            "title": title,
+            "text": String(text.prefix(Self.sheetTextLimit)),
+            "pinned": pinned ? "TRUE" : "FALSE",
+            "pages": String(pages.count),
+            "createdAt": ISODate.string(createdAt),
+            "updatedAt": ISODate.string(updatedAt),
+        ]
+    }
+
+    var syncContent: String {
+        (try? TaskRepository.encoder.encode(self))?.base64EncodedString() ?? ""
+    }
+
+    /// The uploaded note, with title, text and pin taken from the row so edits made in the
+    /// sheet win (text only when the cell holds all of it).
+    init?(content: String, row: SheetRow) {
+        guard let data = Data(base64Encoded: content),
+              var note = try? TaskRepository.decoder.decode(Note.self, from: data) else { return nil }
+        if let title = row["title"] { note.title = title }
+        if let text = row["text"], text.count < Self.sheetTextLimit { note.text = text }
+        if let pinned = row["pinned"]?.lowercased() { note.pinned = ["true", "yes", "1"].contains(pinned) }
+        if let updated = row["updatedAt"].flatMap(ISODate.date) { note.updatedAt = updated }
+        self = note
     }
 }
 

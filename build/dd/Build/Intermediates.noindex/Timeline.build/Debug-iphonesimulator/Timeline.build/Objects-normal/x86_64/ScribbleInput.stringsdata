@@ -1,0 +1,72 @@
+{
+  "source": "/Users/nitinchadha/codebase/Timeline/Timeline/ScribbleInput.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "SCRIBBLE CANVAS",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 104
+        }
+      },
+      {
+        "comment": "",
+        "key": "HANDWRITING CANVAS",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 104
+        }
+      },
+      {
+        "comment": "",
+        "key": "PARSED",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 152
+        }
+      },
+      {
+        "comment": "",
+        "key": "TRY WRITING LARGER",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 154
+        }
+      },
+      {
+        "comment": "",
+        "key": "READING",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 148
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ ink",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ width",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 237
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld pt",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 239
+        }
+      }
+    ]
+  },
+  "version": 1
+}

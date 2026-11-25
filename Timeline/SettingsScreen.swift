@@ -31,6 +31,12 @@ enum SettingsKey {
     static let handwritingEnabled = "handwritingEnabled"
     /// Only Apple Pencil draws on the canvas; fingers scroll.
     static let pencilOnly = "pencilOnly"
+    /// "Refine Handwriting" in notes: turn handwritten lines into neat text.
+    static let refineHandwriting = "refineHandwriting"
+    /// Scan a Microsoft Teams calendar (camera or photo) to add meetings.
+    static let calendarScan = "calendarScan"
+    /// Notes start in keyboard mode instead of the canvas (default on iPhone).
+    static let noteKeyboard = "noteKeyboard"
     /// Apps Script web app URL for Google Sheet sync (the token lives in the Keychain).
     static let syncURL = "syncURL"
 }
@@ -45,6 +51,8 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKey.appearance) private var appearance: AppearanceMode = .system
     @AppStorage(SettingsKey.handwritingEnabled) private var handwritingEnabled = true
     @AppStorage(SettingsKey.pencilOnly) private var pencilOnly = false
+    @AppStorage(SettingsKey.refineHandwriting) private var refineHandwriting = true
+    @AppStorage(SettingsKey.calendarScan) private var calendarScan = true
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
@@ -54,6 +62,7 @@ struct SettingsScreen: View {
                 header
                 appearanceCard
                 pencilCard
+                notesCard
                 SyncCard()
                 aboutCard
             }
@@ -122,6 +131,20 @@ struct SettingsScreen: View {
                                title: "Draw with Apple Pencil only",
                                detail: "Fingers won’t leave ink on the canvas. Double-tap Apple Pencil to switch to the eraser.")
             }
+        }
+    }
+
+    // MARK: Notes & scanning
+
+    private var notesCard: some View {
+        SettingsCard(title: "Notes & Scanning", symbol: "wand.and.stars", tint: Theme.violetSoft) {
+            SettingsToggle(isOn: $refineHandwriting,
+                           title: "Refine handwriting",
+                           detail: "In Notes, turn handwritten lines into neat handwriting-style text, in the same place and color. You can undo it right after.")
+            Divider().overlay(Theme.hairline)
+            SettingsToggle(isOn: $calendarScan,
+                           title: "Scan Teams calendar",
+                           detail: "Add meetings by photographing your Microsoft Teams calendar or choosing a screenshot. Text is read on this device.")
         }
     }
 
@@ -276,11 +299,11 @@ private struct SyncCard: View {
         .confirmationDialog("This sheet already has \(sheetTaskCount ?? 0) tasks",
                             isPresented: Binding(get: { sheetTaskCount != nil }, set: { if !$0 { sheetTaskCount = nil } }),
                             titleVisibility: .visible) {
-            Button("Use the sheet’s tasks on this device") { finishConnect(replaceLocal: true) }
-            Button("Merge with this device’s tasks") { finishConnect(replaceLocal: false) }
+            Button("Use the sheet’s tasks and notes here") { finishConnect(replaceLocal: true) }
+            Button("Merge with this device’s tasks and notes") { finishConnect(replaceLocal: false) }
             Button("Cancel", role: .cancel) { cancelConnect() }
         } message: {
-            Text("Choose “Use the sheet’s tasks” when this device only has sample tasks.")
+            Text("Choose “Use the sheet’s” when this device only has sample tasks. It replaces this device’s tasks and notes.")
         }
         .confirmationDialog("Stop syncing this device?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
             Button("Disconnect", role: .destructive) {
@@ -288,7 +311,7 @@ private struct SyncCard: View {
                 token = ""
             }
         } message: {
-            Text("Tasks stay on this device and in the sheet.")
+            Text("Tasks and notes stay on this device and in the sheet.")
         }
     }
 
@@ -348,7 +371,7 @@ private struct SyncCard: View {
 
     private var setup: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Keep tasks in step across your iPhone, iPad and a browser through a Google Sheet you own. Free, with no account other than Google. Setup steps are in AppsScript/Code.gs.")
+            Text("Keep tasks and notes in step across your iPhone, iPad and a browser through a Google Sheet you own. Free, with no account other than Google. Setup steps are in AppsScript/Code.gs.")
                 .font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             field("Web app URL (…/exec)", text: $url, secure: false)

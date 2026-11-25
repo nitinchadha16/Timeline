@@ -1,0 +1,280 @@
+{
+  "source": "/Users/nitinchadha/codebase/Timeline/Timeline/TimelineScreen.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Timeline",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "Today",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 71
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scan Teams calendar",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 95
+        }
+      },
+      {
+        "comment": "",
+        "key": "Settings",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 106
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 80
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld item%@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 121
+        }
+      },
+      {
+        "comment": "",
+        "key": "•",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 122
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@h scheduled",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 123
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 153
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nothing scheduled",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 169
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tap + to add a task or meeting for this day.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 170
+        }
+      },
+      {
+        "comment": "",
+        "key": "ANYTIME",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 191
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 192
+        }
+      },
+      {
+        "comment": "",
+        "key": "Edit",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 202
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark Not Done",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 203
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark Done",
+        "location": {
+          "startingColumn": 66,
+          "startingLine": 203
+        }
+      },
+      {
+        "comment": "",
+        "key": "Move to Inbox",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 206
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete Series",
+        "location": {
+          "startingColumn": 64,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete",
+        "location": {
+          "startingColumn": 82,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "Edit",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 418
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark Not Done",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 419
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark Done",
+        "location": {
+          "startingColumn": 71,
+          "startingLine": 419
+        }
+      },
+      {
+        "comment": "",
+        "key": "Move to Inbox",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 423
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete Series",
+        "location": {
+          "startingColumn": 69,
+          "startingLine": 425
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete",
+        "location": {
+          "startingColumn": 87,
+          "startingLine": 425
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark not done",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 486
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mark done",
+        "location": {
+          "startingColumn": 62,
+          "startingLine": 486
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld of %lld done",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 570
+        }
+      },
+      {
+        "comment": "",
+        "key": "NOW %@",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 587
+        }
+      },
+      {
+        "comment": "",
+        "key": "Free window",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 616
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld%%",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 647
+        }
+      },
+      {
+        "comment": "",
+        "key": "Daily progress",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 643
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld of %lld completed",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 644
+        }
+      },
+      {
+        "comment": "",
+        "key": "Date",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 664
+        }
+      }
+    ]
+  },
+  "version": 1
+}

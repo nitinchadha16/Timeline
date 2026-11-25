@@ -1,0 +1,23 @@
+{
+  "/Users/nitinchadha/codebase/Timeline/Timeline/RootView.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/RootView.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/RootView.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/RootView.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/RootView.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/RootView.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/SampleData.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SampleData.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SampleData.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SampleData.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SampleData.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/SampleData.swiftdeps"
+  },
+  "/Users/nitinchadha/codebase/Timeline/Timeline/ScribbleInput.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ScribbleInput.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ScribbleInput.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ScribbleInput.dia",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ScribbleInput.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ScribbleInput.swiftdeps"
+  }
+}

@@ -6,6 +6,7 @@ import WidgetKit
 struct TimelineApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store = TaskStore()
+    @State private var noteStore = NoteStore()
     @AppStorage(SettingsKey.appearance) private var appearance: AppearanceMode = .system
     @Environment(\.scenePhase) private var scenePhase
 
@@ -13,6 +14,7 @@ struct TimelineApp: App {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(noteStore)
                 .preferredColorScheme(appearance.colorScheme)
                 .onReceive(NotificationCenter.default.publisher(for: .tasksChangedExternally)) { _ in
                     store.reload()
@@ -20,6 +22,10 @@ struct TimelineApp: App {
                 }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     guard phase == .active else { return }
+                    if store.noteStore == nil {
+                        store.noteStore = noteStore
+                        noteStore.onChange = { [store] in store.scheduleSync() }
+                    }
                     store.reload()
                     let tasks = store.tasks
                     Task {

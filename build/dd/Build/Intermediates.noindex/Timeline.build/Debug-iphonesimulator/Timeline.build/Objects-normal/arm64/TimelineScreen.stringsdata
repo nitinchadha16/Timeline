@@ -7,7 +7,7 @@
         "key": "Timeline",
         "location": {
           "startingColumn": 18,
-          "startingLine": 66
+          "startingLine": 68
         }
       },
       {
@@ -15,7 +15,15 @@
         "key": "Today",
         "location": {
           "startingColumn": 24,
-          "startingLine": 69
+          "startingLine": 71
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scan Teams calendar",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 95
         }
       },
       {
@@ -23,7 +31,7 @@
         "key": "Settings",
         "location": {
           "startingColumn": 37,
-          "startingLine": 93
+          "startingLine": 106
         }
       },
       {
@@ -31,7 +39,7 @@
         "key": "Month",
         "location": {
           "startingColumn": 23,
-          "startingLine": 78
+          "startingLine": 80
         }
       },
       {
@@ -39,7 +47,7 @@
         "key": "%lld item%@",
         "location": {
           "startingColumn": 22,
-          "startingLine": 108
+          "startingLine": 121
         }
       },
       {
@@ -47,7 +55,7 @@
         "key": "•",
         "location": {
           "startingColumn": 22,
-          "startingLine": 109
+          "startingLine": 122
         }
       },
       {
@@ -55,7 +63,7 @@
         "key": "%@h scheduled",
         "location": {
           "startingColumn": 22,
-          "startingLine": 110
+          "startingLine": 123
         }
       },
       {
@@ -63,7 +71,7 @@
         "key": "%lld",
         "location": {
           "startingColumn": 22,
-          "startingLine": 140
+          "startingLine": 153
         }
       },
       {
@@ -71,7 +79,7 @@
         "key": "Nothing scheduled",
         "location": {
           "startingColumn": 18,
-          "startingLine": 156
+          "startingLine": 169
         }
       },
       {
@@ -79,7 +87,7 @@
         "key": "Tap + to add a task or meeting for this day.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 157
+          "startingLine": 170
         }
       },
       {
@@ -87,7 +95,7 @@
         "key": "ANYTIME",
         "location": {
           "startingColumn": 22,
-          "startingLine": 178
+          "startingLine": 191
         }
       },
       {
@@ -95,7 +103,7 @@
         "key": "%lld",
         "location": {
           "startingColumn": 22,
-          "startingLine": 179
+          "startingLine": 192
         }
       },
       {
@@ -103,7 +111,7 @@
         "key": "Edit",
         "location": {
           "startingColumn": 32,
-          "startingLine": 189
+          "startingLine": 202
         }
       },
       {
@@ -111,7 +119,7 @@
         "key": "Mark Not Done",
         "location": {
           "startingColumn": 48,
-          "startingLine": 190
+          "startingLine": 203
         }
       },
       {
@@ -119,7 +127,7 @@
         "key": "Mark Done",
         "location": {
           "startingColumn": 66,
-          "startingLine": 190
+          "startingLine": 203
         }
       },
       {
@@ -127,7 +135,7 @@
         "key": "Move to Inbox",
         "location": {
           "startingColumn": 32,
-          "startingLine": 193
+          "startingLine": 206
         }
       },
       {
@@ -135,7 +143,7 @@
         "key": "Delete Series",
         "location": {
           "startingColumn": 64,
-          "startingLine": 195
+          "startingLine": 208
         }
       },
       {
@@ -143,7 +151,7 @@
         "key": "Delete",
         "location": {
           "startingColumn": 82,
-          "startingLine": 195
+          "startingLine": 208
         }
       },
       {
@@ -151,7 +159,7 @@
         "key": "Edit",
         "location": {
           "startingColumn": 28,
-          "startingLine": 405
+          "startingLine": 418
         }
       },
       {
@@ -159,7 +167,7 @@
         "key": "Mark Not Done",
         "location": {
           "startingColumn": 53,
-          "startingLine": 406
+          "startingLine": 419
         }
       },
       {
@@ -167,7 +175,7 @@
         "key": "Mark Done",
         "location": {
           "startingColumn": 71,
-          "startingLine": 406
+          "startingLine": 419
         }
       },
       {
@@ -175,7 +183,7 @@
         "key": "Move to Inbox",
         "location": {
           "startingColumn": 28,
-          "startingLine": 410
+          "startingLine": 423
         }
       },
       {
@@ -183,7 +191,7 @@
         "key": "Delete Series",
         "location": {
           "startingColumn": 69,
-          "startingLine": 412
+          "startingLine": 425
         }
       },
       {
@@ -191,7 +199,7 @@
         "key": "Delete",
         "location": {
           "startingColumn": 87,
-          "startingLine": 412
+          "startingLine": 425
         }
       },
       {
@@ -199,7 +207,7 @@
         "key": "Mark not done",
         "location": {
           "startingColumn": 44,
-          "startingLine": 473
+          "startingLine": 486
         }
       },
       {
@@ -207,7 +215,7 @@
         "key": "Mark done",
         "location": {
           "startingColumn": 62,
-          "startingLine": 473
+          "startingLine": 486
         }
       },
       {
@@ -215,7 +223,7 @@
         "key": "%lld of %lld done",
         "location": {
           "startingColumn": 22,
-          "startingLine": 557
+          "startingLine": 570
         }
       },
       {
@@ -223,7 +231,7 @@
         "key": "NOW %@",
         "location": {
           "startingColumn": 18,
-          "startingLine": 574
+          "startingLine": 587
         }
       },
       {
@@ -231,7 +239,7 @@
         "key": "Free window",
         "location": {
           "startingColumn": 22,
-          "startingLine": 603
+          "startingLine": 616
         }
       },
       {
@@ -239,7 +247,7 @@
         "key": "%lld%%",
         "location": {
           "startingColumn": 18,
-          "startingLine": 634
+          "startingLine": 647
         }
       },
       {
@@ -247,7 +255,7 @@
         "key": "Daily progress",
         "location": {
           "startingColumn": 22,
-          "startingLine": 630
+          "startingLine": 643
         }
       },
       {
@@ -255,7 +263,7 @@
         "key": "%lld of %lld completed",
         "location": {
           "startingColumn": 22,
-          "startingLine": 631
+          "startingLine": 644
         }
       },
       {
@@ -263,7 +271,7 @@
         "key": "Date",
         "location": {
           "startingColumn": 20,
-          "startingLine": 651
+          "startingLine": 664
         }
       }
     ]

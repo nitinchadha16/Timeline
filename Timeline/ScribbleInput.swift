@@ -226,7 +226,7 @@ struct ScribblePad: View {
 extension ScribbleTool: Identifiable { var id: Self { self } }
 
 /// Stroke width for the pen or highlighter, with a live preview.
-private struct WidthPicker: View {
+struct WidthPicker: View {
     var tool: ScribbleTool
     @Bindable var state: ScribbleToolState
 
@@ -254,7 +254,7 @@ private struct WidthPicker: View {
 
 enum ScribbleStatus: Equatable { case idle, recognizing, recognized, unreadable }
 
-private struct RuledLines: View {
+struct RuledLines: View {
     var body: some View {
         Canvas { ctx, size in
             var y: CGFloat = 46
@@ -447,12 +447,25 @@ nonisolated enum HandwritingRecognizer {
 
     /// Each written line separately, top to bottom.
     static func recognizeLines(_ drawing: PKDrawing) async -> [String] {
-        guard !drawing.strokes.isEmpty, let image = await render(drawing) else { return [] }
-        return await Task.detached(priority: .userInitiated) { read(image) }.value
+        await recognizeLineBoxes(drawing).map(\.text)
+    }
+
+    /// Each written line with where it sits on the canvas (canvas coordinates).
+    static func recognizeLineBoxes(_ drawing: PKDrawing) async -> [(text: String, rect: CGRect)] {
+        guard !drawing.strokes.isEmpty, let (image, bounds) = await render(drawing) else { return [] }
+        let found = await Task.detached(priority: .userInitiated) { observations(in: image) }.value
+        return groupLines(found).map { line in
+            let r = line.rect
+            let rect = CGRect(x: bounds.minX + r.minX * bounds.width,
+                              y: bounds.minY + (1 - r.maxY) * bounds.height,
+                              width: r.width * bounds.width,
+                              height: r.height * bounds.height)
+            return (normalizeLookalikes(line.text), rect)
+        }
     }
 
     /// Black ink on white, whatever the theme or ink color, so Vision sees clean contrast.
-    @MainActor private static func render(_ drawing: PKDrawing) -> CGImage? {
+    @MainActor private static func render(_ drawing: PKDrawing) -> (CGImage, CGRect)? {
         var mono = drawing
         mono.strokes = drawing.strokes.map { stroke in
             var s = stroke
@@ -472,42 +485,54 @@ nonisolated enum HandwritingRecognizer {
             f.opaque = true
             return f
         }())
-        return renderer.image { ctx in
+        guard let image = renderer.image(actions: { ctx in
             UIColor.white.setFill()
             ctx.fill(CGRect(origin: .zero, size: bounds.size))
             ink.draw(in: CGRect(origin: .zero, size: bounds.size))
-        }.cgImage
+        }).cgImage else { return nil }
+        return (image, bounds)
     }
 
-    private static func read(_ image: CGImage) -> [String] {
+    /// Every piece of text Vision finds, with its normalized box (origin bottom-left, like Vision).
+    static func observations(in image: CGImage, correct: Bool = true) -> [(text: String, rect: CGRect)] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = true
+        request.usesLanguageCorrection = correct
         request.recognitionLanguages = ["en-US"]
         do {
             try VNImageRequestHandler(cgImage: image).perform([request])
         } catch {
             return []
         }
-        let observations = (request.results ?? []).sorted { a, b in
-            // Vision's origin is bottom-left: higher maxY means higher on the canvas.
-            if abs(a.boundingBox.midY - b.boundingBox.midY) > 0.05 {
-                return a.boundingBox.midY > b.boundingBox.midY
-            }
-            return a.boundingBox.minX < b.boundingBox.minX
+        return (request.results ?? []).compactMap { o in
+            o.topCandidates(1).first.map { ($0.string, o.boundingBox) }
         }
-        // Group observations whose vertical centers are close into one written line.
-        var lines: [(midY: CGFloat, parts: [String])] = []
-        for o in observations {
-            guard let text = o.topCandidates(1).first?.string else { continue }
-            let midY = o.boundingBox.midY
-            if let last = lines.indices.last, abs(lines[last].midY - midY) <= 0.05 {
-                lines[last].parts.append(text)
+    }
+
+    /// Joins pieces that sit on the same line (they overlap vertically by at least half the smaller
+    /// one's height) into lines, top to bottom, left to right. Measured against the pieces
+    /// themselves, not the page, so closely written lines on a full page stay separate.
+    private static func groupLines(_ found: [(text: String, rect: CGRect)]) -> [(text: String, rect: CGRect)] {
+        var lines: [(parts: [(text: String, rect: CGRect)], rect: CGRect)] = []
+        // Vision's origin is bottom-left: higher maxY means higher on the canvas.
+        for o in found.sorted(by: { $0.rect.midY > $1.rect.midY }) {
+            let match = lines.indices.first { i in
+                let r = lines[i].rect
+                let overlap = min(r.maxY, o.rect.maxY) - max(r.minY, o.rect.minY)
+                return overlap >= 0.5 * min(r.height, o.rect.height)
+            }
+            if let i = match {
+                lines[i].parts.append(o)
+                lines[i].rect = lines[i].rect.union(o.rect)
             } else {
-                lines.append((midY, [text]))
+                lines.append(([o], o.rect))
             }
         }
-        return lines.map { normalizeLookalikes($0.parts.joined(separator: " ")) }
+        return lines
+            .sorted { $0.rect.midY > $1.rect.midY }
+            .map { line in
+                (line.parts.sorted { $0.rect.minX < $1.rect.minX }.map(\.text).joined(separator: " "), line.rect)
+            }
     }
 
     /// Handwritten "3" is often read as Cyrillic "з" (and similar), which breaks time parsing.

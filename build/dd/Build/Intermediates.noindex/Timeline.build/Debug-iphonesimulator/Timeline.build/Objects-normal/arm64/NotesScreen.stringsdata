@@ -1,0 +1,312 @@
+{
+  "source": "/Users/nitinchadha/codebase/Timeline/Timeline/NotesScreen.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Delete “%@”?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 61
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete Note",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 64
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notes",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 73
+        }
+      },
+      {
+        "comment": "",
+        "key": "Settings",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 92
+        }
+      },
+      {
+        "comment": "",
+        "key": "New Note",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 76
+        }
+      },
+      {
+        "comment": "",
+        "key": "No notes yet",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 101
+        }
+      },
+      {
+        "comment": "",
+        "key": "Write, type, sketch or draw a flowchart.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 102
+        }
+      },
+      {
+        "comment": "",
+        "key": "New Note",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 105
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unpin",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 126
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pin to Top",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 126
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 128
+        }
+      },
+      {
+        "comment": "",
+        "key": "· %lld pages",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 192
+        }
+      },
+      {
+        "comment": "",
+        "key": "Clear this page?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 274
+        }
+      },
+      {
+        "comment": "",
+        "key": "Clear Page",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 275
+        }
+      },
+      {
+        "comment": "",
+        "key": "Title",
+        "location": {
+          "startingColumn": 59,
+          "startingLine": 295
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 295
+        }
+      },
+      {
+        "comment": "",
+        "key": "More",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 337
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type with keyboard",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 364
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unpin",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 314
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pin to Top",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 314
+        }
+      },
+      {
+        "comment": "",
+        "key": "Convert Handwriting to Notes",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 320
+        }
+      },
+      {
+        "comment": "",
+        "key": "Refine Handwriting",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 322
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add Page",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 325
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete This Page",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 327
+        }
+      },
+      {
+        "comment": "",
+        "key": "Clear Page",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 329
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy Text",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 331
+        }
+      },
+      {
+        "comment": "",
+        "key": "Start typing…",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 376
+        }
+      },
+      {
+        "comment": "",
+        "key": "Use as title:",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 403
+        }
+      },
+      {
+        "comment": "",
+        "key": "Undo refine",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 429
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld / %lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 450
+        }
+      },
+      {
+        "comment": "",
+        "key": "Drag from one shape to another to connect them.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 495
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 605
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 595
+        }
+      },
+      {
+        "comment": "",
+        "key": "Label",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 541
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connector",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 561
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ color",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 583
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notes",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 641
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 644
+        }
+      }
+    ]
+  },
+  "version": 1
+}
