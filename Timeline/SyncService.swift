@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import SwiftUI
 
 enum SyncError: LocalizedError {
     case notConfigured
@@ -191,8 +192,17 @@ extension Note {
         ]
     }
 
+    /// The whole note as base64 JSON, plus `previews`: a JPEG (base64) of each page as it looks
+    /// in the app, so the web app can show handwriting it can't decode. The app ignores
+    /// `previews` when it reads a note back.
     var syncContent: String {
-        (try? TaskRepository.encoder.encode(self))?.base64EncodedString() ?? ""
+        guard let data = try? TaskRepository.encoder.encode(self) else { return "" }
+        guard var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            return data.base64EncodedString()
+        }
+        object["previews"] = pages.map { NotePreview.jpegBase64(of: $0) ?? "" }
+        let full = (try? JSONSerialization.data(withJSONObject: object)) ?? data
+        return full.base64EncodedString()
     }
 
     /// The uploaded note, with title, text and pin taken from the row so edits made in the
@@ -234,5 +244,20 @@ enum Keychain {
         var add = base
         add[kSecValueData as String] = Data(value.utf8)
         SecItemAdd(add as CFDictionary, nil)
+    }
+}
+
+/// A picture of one note page for the web app: ink, shapes and refined text in light colors on white.
+enum NotePreview {
+    static func jpegBase64(of page: NotePage) -> String? {
+        guard !page.isEmpty, page.canvasSize.width > 1, page.canvasSize.height > 1 else { return nil }
+        let size = page.canvasSize
+        let view = PageThumbnail(page: page)
+            .frame(width: size.width, height: size.height)
+            .background(Color.white)
+            .environment(\.colorScheme, .light)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 1.5
+        return renderer.uiImage?.jpegData(compressionQuality: 0.72)?.base64EncodedString()
     }
 }

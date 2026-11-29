@@ -7,7 +7,7 @@
         "key": "SCRIBBLE CANVAS",
         "location": {
           "startingColumn": 30,
-          "startingLine": 104
+          "startingLine": 144
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "HANDWRITING CANVAS",
         "location": {
           "startingColumn": 50,
-          "startingLine": 104
+          "startingLine": 144
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "PARSED",
         "location": {
           "startingColumn": 19,
-          "startingLine": 152
+          "startingLine": 193
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "TRY WRITING LARGER",
         "location": {
           "startingColumn": 19,
-          "startingLine": 154
+          "startingLine": 195
         }
       },
       {
@@ -39,7 +39,7 @@
         "key": "READING",
         "location": {
           "startingColumn": 22,
-          "startingLine": 148
+          "startingLine": 189
         }
       },
       {
@@ -47,7 +47,7 @@
         "key": "%@ ink",
         "location": {
           "startingColumn": 45,
-          "startingLine": 183
+          "startingLine": 224
         }
       },
       {
@@ -55,7 +55,7 @@
         "key": "%@ width",
         "location": {
           "startingColumn": 22,
-          "startingLine": 237
+          "startingLine": 278
         }
       },
       {
@@ -63,7 +63,55 @@
         "key": "%lld pt",
         "location": {
           "startingColumn": 22,
-          "startingLine": 239
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "Opacity",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 292
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld%%",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 294
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reset",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 330
+        }
+      },
+      {
+        "comment": "",
+        "key": "Line spacing",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 313
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld pt",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 315
+        }
+      },
+      {
+        "comment": "",
+        "key": "Line spacing",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 327
         }
       }
     ]

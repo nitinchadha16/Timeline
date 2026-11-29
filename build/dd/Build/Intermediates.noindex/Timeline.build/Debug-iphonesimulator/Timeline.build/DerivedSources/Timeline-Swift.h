@@ -346,6 +346,7 @@ extern "C" {
 #if __has_warning("-Watimport-in-framework-header")
 #pragma clang diagnostic ignored "-Watimport-in-framework-header"
 #endif
+@import AVFAudio;
 @import Foundation;
 @import ObjectiveC;
 @import UIKit;
@@ -376,13 +377,21 @@ extern "C" {
 @class UNUserNotificationCenter;
 @class UNNotification;
 @class UNNotificationResponse;
-/// Handles the actions on a task reminder (Open / Remind in 1 hour / Remind me tomorrow).
+/// Handles the actions on a task reminder (Mark as Completed / Open / Remind in 1 hour / Remind me tomorrow).
 SWIFT_CLASS("_TtC8Timeline11AppDelegate")
 @interface AppDelegate : NSObject <UIApplicationDelegate, UNUserNotificationCenterDelegate>
 - (BOOL)application:(UIApplication * _Nonnull)application didFinishLaunchingWithOptions:(NSDictionary<UIApplicationLaunchOptionsKey, id> * _Nullable)launchOptions SWIFT_WARN_UNUSED_RESULT;
 /// Show reminders as banners even while the app is open.
 - (void)userNotificationCenter:(UNUserNotificationCenter * _Nonnull)center willPresentNotification:(UNNotification * _Nonnull)notification withCompletionHandler:(void (^ _Nonnull)(UNNotificationPresentationOptions))completionHandler;
 - (void)userNotificationCenter:(UNUserNotificationCenter * _Nonnull)center didReceiveNotificationResponse:(UNNotificationResponse * _Nonnull)response withCompletionHandler:(void (^ _Nonnull)(void))completionHandler;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+@class AVAudioPlayer;
+/// Plays a reminder sound in Settings so it can be heard before choosing it.
+SWIFT_CLASS("_TtC8Timeline12SoundPreview")
+@interface SoundPreview : NSObject <AVAudioPlayerDelegate>
+- (void)audioPlayerDidFinishPlaying:(AVAudioPlayer * _Nonnull)player successfully:(BOOL)flag;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 
@@ -742,6 +751,7 @@ extern "C" {
 #if __has_warning("-Watimport-in-framework-header")
 #pragma clang diagnostic ignored "-Watimport-in-framework-header"
 #endif
+@import AVFAudio;
 @import Foundation;
 @import ObjectiveC;
 @import UIKit;
@@ -772,13 +782,21 @@ extern "C" {
 @class UNUserNotificationCenter;
 @class UNNotification;
 @class UNNotificationResponse;
-/// Handles the actions on a task reminder (Open / Remind in 1 hour / Remind me tomorrow).
+/// Handles the actions on a task reminder (Mark as Completed / Open / Remind in 1 hour / Remind me tomorrow).
 SWIFT_CLASS("_TtC8Timeline11AppDelegate")
 @interface AppDelegate : NSObject <UIApplicationDelegate, UNUserNotificationCenterDelegate>
 - (BOOL)application:(UIApplication * _Nonnull)application didFinishLaunchingWithOptions:(NSDictionary<UIApplicationLaunchOptionsKey, id> * _Nullable)launchOptions SWIFT_WARN_UNUSED_RESULT;
 /// Show reminders as banners even while the app is open.
 - (void)userNotificationCenter:(UNUserNotificationCenter * _Nonnull)center willPresentNotification:(UNNotification * _Nonnull)notification withCompletionHandler:(void (^ _Nonnull)(UNNotificationPresentationOptions))completionHandler;
 - (void)userNotificationCenter:(UNUserNotificationCenter * _Nonnull)center didReceiveNotificationResponse:(UNNotificationResponse * _Nonnull)response withCompletionHandler:(void (^ _Nonnull)(void))completionHandler;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+@class AVAudioPlayer;
+/// Plays a reminder sound in Settings so it can be heard before choosing it.
+SWIFT_CLASS("_TtC8Timeline12SoundPreview")
+@interface SoundPreview : NSObject <AVAudioPlayerDelegate>
+- (void)audioPlayerDidFinishPlaying:(AVAudioPlayer * _Nonnull)player successfully:(BOOL)flag;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
 

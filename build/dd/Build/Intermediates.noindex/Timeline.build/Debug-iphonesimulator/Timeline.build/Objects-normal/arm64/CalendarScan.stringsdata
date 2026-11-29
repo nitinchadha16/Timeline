@@ -7,7 +7,7 @@
         "key": "Scan Teams calendar",
         "location": {
           "startingColumn": 30,
-          "startingLine": 35
+          "startingLine": 37
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "Cancel",
         "location": {
           "startingColumn": 28,
-          "startingLine": 39
+          "startingLine": 41
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "Add",
         "location": {
           "startingColumn": 32,
-          "startingLine": 43
+          "startingLine": 45
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "Reading calendar…",
         "location": {
           "startingColumn": 34,
-          "startingLine": 50
+          "startingLine": 52
         }
       },
       {
@@ -39,7 +39,7 @@
         "key": "Add meetings from Microsoft Teams",
         "location": {
           "startingColumn": 18,
-          "startingLine": 78
+          "startingLine": 80
         }
       },
       {
@@ -47,7 +47,7 @@
         "key": "Photograph your Teams calendar or pick a screenshot. The day or agenda view works best. Text is read on this device, and you can review everything before it's added.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 80
+          "startingLine": 82
         }
       },
       {
@@ -55,7 +55,7 @@
         "key": "Camera",
         "location": {
           "startingColumn": 23,
-          "startingLine": 90
+          "startingLine": 92
         }
       },
       {
@@ -63,7 +63,7 @@
         "key": "Photo",
         "location": {
           "startingColumn": 23,
-          "startingLine": 95
+          "startingLine": 97
         }
       },
       {
@@ -71,7 +71,7 @@
         "key": "Try the Teams day or agenda view, with times and titles clearly visible, and crop out other windows.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 106
+          "startingLine": 108
         }
       },
       {
@@ -79,7 +79,7 @@
         "key": "No meetings found",
         "location": {
           "startingColumn": 19,
-          "startingLine": 104
+          "startingLine": 106
         }
       },
       {
@@ -87,7 +87,7 @@
         "key": "%lld of %lld meetings selected",
         "location": {
           "startingColumn": 18,
-          "startingLine": 122
+          "startingLine": 125
         }
       },
       {
@@ -95,7 +95,15 @@
         "key": "Day",
         "location": {
           "startingColumn": 24,
-          "startingLine": 119
+          "startingLine": 121
+        }
+      },
+      {
+        "comment": "",
+        "key": "Already on your timeline",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 136
         }
       },
       {
@@ -103,7 +111,7 @@
         "key": "",
         "location": {
           "startingColumn": 32,
-          "startingLine": 127
+          "startingLine": 130
         }
       },
       {
@@ -111,7 +119,7 @@
         "key": "Title",
         "location": {
           "startingColumn": 35,
-          "startingLine": 128
+          "startingLine": 131
         }
       },
       {
@@ -119,7 +127,7 @@
         "key": "Start",
         "location": {
           "startingColumn": 36,
-          "startingLine": 133
+          "startingLine": 141
         }
       }
     ]

@@ -6,6 +6,16 @@
     "pch" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/Timeline-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/Timeline-primary.swiftdeps"
   },
+  "/Users/nitinchadha/codebase/Timeline/Shared/ReminderSound.swift" : {
+    "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.swiftconstvalues",
+    "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.d",
+    "diagnostics" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.dia",
+    "index-unit-output-path" : "/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.o",
+    "llvm-bc" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.bc",
+    "object" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.o",
+    "swift-dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound.swiftdeps",
+    "swiftmodule" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/ReminderSound~partial.swiftmodule"
+  },
   "/Users/nitinchadha/codebase/Timeline/Shared/TaskModels.swift" : {
     "const-values" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskModels.swiftconstvalues",
     "dependencies" : "/Users/nitinchadha/codebase/Timeline/build/dd/Build/Intermediates.noindex/Timeline.build/Debug-iphonesimulator/Timeline.build/Objects-normal/arm64/TaskModels.d",

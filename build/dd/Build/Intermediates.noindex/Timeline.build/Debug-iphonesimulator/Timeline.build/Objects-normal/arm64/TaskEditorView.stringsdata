@@ -223,7 +223,7 @@
         "key": "Ends on",
         "location": {
           "startingColumn": 32,
-          "startingLine": 524
+          "startingLine": 526
         }
       },
       {
@@ -263,7 +263,15 @@
         "key": "End repeat",
         "location": {
           "startingColumn": 26,
-          "startingLine": 520
+          "startingLine": 522
+        }
+      },
+      {
+        "comment": "",
+        "key": "On these days",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 543
         }
       },
       {
@@ -271,7 +279,7 @@
         "key": "Checklist",
         "location": {
           "startingColumn": 22,
-          "startingLine": 556
+          "startingLine": 588
         }
       },
       {
@@ -279,7 +287,7 @@
         "key": "%lld / %lld complete",
         "location": {
           "startingColumn": 26,
-          "startingLine": 559
+          "startingLine": 591
         }
       },
       {
@@ -287,7 +295,7 @@
         "key": "Subtask",
         "location": {
           "startingColumn": 31,
-          "startingLine": 569
+          "startingLine": 601
         }
       },
       {
@@ -295,7 +303,7 @@
         "key": "Add subtask",
         "location": {
           "startingColumn": 63,
-          "startingLine": 586
+          "startingLine": 618
         }
       },
       {
@@ -303,7 +311,7 @@
         "key": "",
         "location": {
           "startingColumn": 27,
-          "startingLine": 586
+          "startingLine": 618
         }
       },
       {
@@ -311,7 +319,7 @@
         "key": "Delete %@",
         "location": {
           "startingColumn": 19,
-          "startingLine": 605
+          "startingLine": 637
         }
       },
       {
@@ -319,7 +327,7 @@
         "key": "“%@”",
         "location": {
           "startingColumn": 18,
-          "startingLine": 688
+          "startingLine": 720
         }
       },
       {
@@ -327,7 +335,7 @@
         "key": "Read from your handwriting",
         "location": {
           "startingColumn": 22,
-          "startingLine": 680
+          "startingLine": 712
         }
       },
       {
@@ -335,7 +343,7 @@
         "key": "Filled",
         "location": {
           "startingColumn": 23,
-          "startingLine": 682
+          "startingLine": 714
         }
       },
       {
@@ -343,7 +351,7 @@
         "key": "Added to Notes",
         "location": {
           "startingColumn": 38,
-          "startingLine": 703
+          "startingLine": 735
         }
       },
       {
@@ -351,7 +359,7 @@
         "key": "Use as Notes",
         "location": {
           "startingColumn": 57,
-          "startingLine": 703
+          "startingLine": 735
         }
       }
     ]

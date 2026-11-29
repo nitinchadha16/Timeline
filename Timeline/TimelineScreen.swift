@@ -350,22 +350,25 @@ private struct TimelineList: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.leading, TimelineMetrics.leadingInset)
+        .padding(.trailing, 16)
         .background(alignment: .leading) {
             // Continuous timeline axis
             Rectangle()
                 .fill(LinearGradient(colors: [Theme.hairline, Theme.violet.opacity(0.25), Theme.hairline],
                                      startPoint: .top, endPoint: .bottom))
                 .frame(width: 1.5)
-                .padding(.leading, 20 + TimelineMetrics.railWidth + TimelineMetrics.nodeWidth / 2 - 0.75)
+                .padding(.leading, TimelineMetrics.leadingInset + TimelineMetrics.railWidth + TimelineMetrics.nodeWidth / 2 - 0.75)
                 .padding(.vertical, 8)
         }
     }
 }
 
 enum TimelineMetrics {
-    static let railWidth: CGFloat = 52
-    static let nodeWidth: CGFloat = 18
+    /// Space left of the time labels.
+    static let leadingInset: CGFloat = 8
+    static let railWidth: CGFloat = 42
+    static let nodeWidth: CGFloat = 14
 }
 
 private struct TimeLabel: View {
@@ -379,15 +382,15 @@ private struct TimeLabel: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
             Text(date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))
-                .font(Theme.display(14, 600))
+                .font(Theme.display(12, 600))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
             Text(Self.amPM.string(from: date))
-                .font(Theme.body(10, 600))
+                .font(Theme.body(9, 600))
                 .foregroundStyle(Theme.textTertiary)
         }
-        .frame(width: TimelineMetrics.railWidth - 8, alignment: .trailing)
-        .padding(.trailing, 8)
+        .frame(width: TimelineMetrics.railWidth - 6, alignment: .trailing)
+        .padding(.trailing, 6)
     }
 }
 
@@ -401,17 +404,17 @@ private struct TimelineItemRow: View {
         let status = occurrence.status(at: now)
         let color = nodeColor(status)
         HStack(alignment: .top, spacing: 0) {
-            TimeLabel(date: occurrence.start).padding(.top, 14)
+            TimeLabel(date: occurrence.start).padding(.top, 11)
             ZStack {
-                Circle().fill(Theme.canvas).frame(width: 14, height: 14)
-                Circle().strokeBorder(color, lineWidth: 2).frame(width: 14, height: 14)
-                if status != .upcoming { Circle().fill(color).frame(width: 6, height: 6) }
+                Circle().fill(Theme.canvas).frame(width: 12, height: 12)
+                Circle().strokeBorder(color, lineWidth: 2).frame(width: 12, height: 12)
+                if status != .upcoming { Circle().fill(color).frame(width: 5, height: 5) }
             }
             .shadow(color: color.opacity(0.7), radius: status == .inProgress ? 6 : 0)
             .frame(width: TimelineMetrics.nodeWidth)
-            .padding(.top, 18)
+            .padding(.top, 14)
             TaskCard(occurrence: occurrence, status: status, now: now)
-                .padding(.leading, 10)
+                .padding(.leading, 8)
                 .contentShape(RoundedRectangle(cornerRadius: 22))
                 .onTapGesture { onEdit(occurrence.task) }
                 .contextMenu {
@@ -444,26 +447,36 @@ private struct TimelineItemRow: View {
 
 struct TaskCard: View {
     @Environment(TaskStore.self) private var store
+    @Environment(\.openURL) private var openURL
+    @AppStorage(SettingsKey.cardPalette) private var cardPalette: CardPalette = CardPalette.saved
     var occurrence: Occurrence
     var status: OccurrenceStatus
     var now: Date
 
     private var task: TaskItem { occurrence.task }
     private var accent: Color { status == .overdue ? Theme.rose : Theme.color(for: task.category) }
+    /// The left stripe, in the card colors chosen in Settings (overdue stays red).
+    private var stripe: AnyShapeStyle {
+        Theme.stripe(for: task.id, category: task.category, palette: cardPalette, overdue: status == .overdue)
+    }
     private var done: Bool { occurrence.isCompleted }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 8) {
+        let links = LinkText.links(in: [task.title, task.notes, task.location])
+        let title = LinkText.stripped(task.title)
+        let notes = LinkText.stripped(task.notes)
+        let location = LinkText.stripped(task.location)
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .center, spacing: 6) {
                 if status == .overdue {
                     TagPill(text: "Overdue", color: Theme.roseSoft)
                 } else if status == .inProgress {
                     TagPill(text: "Now", color: Theme.cyanSoft)
                 } else {
-                    TagPill(text: task.kind == .meeting ? "Meeting" : task.category.label, color: accent)
+                    TagPill(text: task.category.label, color: accent)
                 }
                 Text(timeRange)
-                    .font(Theme.display(12, 500))
+                    .font(Theme.display(11, 500))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
@@ -478,7 +491,7 @@ struct TaskCard: View {
                     }
                 } label: {
                     CheckSquare(isOn: done)
-                        .frame(width: 44, height: 32, alignment: .trailing)
+                        .frame(width: 40, height: 28, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -486,25 +499,28 @@ struct TaskCard: View {
                 .accessibilityLabel(done ? "Mark not done" : "Mark done")
             }
 
-            Text(task.title.isEmpty ? "Untitled" : task.title)
-                .font(Theme.display(18, 600))
+            Text(title.isEmpty ? (links.isEmpty ? "Untitled" : "Link") : title)
+                .font(Theme.display(15, 600))
                 .foregroundStyle(done ? Theme.textSecondary : Theme.textPrimary)
                 .strikethrough(done, color: Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if !task.notes.isEmpty {
-                Text(task.notes)
-                    .font(Theme.body(14))
+            if !notes.isEmpty {
+                Text(notes)
+                    .font(Theme.body(13))
                     .foregroundStyle(Theme.textSecondary)
                     .strikethrough(done, color: Theme.textTertiary)
                     .lineLimit(2)
             }
 
-            if task.kind == .meeting, !task.location.isEmpty {
-                Label(task.location, systemImage: "mappin.and.ellipse")
-                    .font(Theme.body(13, 600))
+            if task.kind == .meeting, !location.isEmpty {
+                Label(location, systemImage: "mappin.and.ellipse")
+                    .font(Theme.body(12, 600))
                     .foregroundStyle(Theme.cyanSoft)
+                    .lineLimit(1)
             }
+
+            if !links.isEmpty { linkRow(links) }
 
             if !task.subtasks.isEmpty { subtasks }
 
@@ -514,7 +530,7 @@ struct TaskCard: View {
                     .tint(Theme.cyanSoft)
             }
         }
-        .padding(16)
+        .padding(12)
         .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -523,7 +539,8 @@ struct TaskCard: View {
         )
         // Full-height accent strip, clipped so it follows the card's rounded corners.
         .overlay(alignment: .leading) {
-            Rectangle().fill(accent.opacity(done ? 0.35 : 1))
+            Rectangle().fill(stripe)
+                .opacity(done ? 0.35 : 1)
                 .frame(width: 5)
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -538,6 +555,23 @@ struct TaskCard: View {
                 radius: 16, y: 6)
         .shadow(color: Theme.cardShadow, radius: 12, y: 4)
         .opacity(done ? 0.75 : 1)
+    }
+
+    /// Links in the task, each a small tappable chip instead of the full address.
+    private func linkRow(_ links: [URL]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(Array(links.enumerated()), id: \.offset) { i, url in
+                Button { openURL(url) } label: {
+                    Label(links.count == 1 ? "Link" : "Link \(i + 1)", systemImage: "link")
+                        .font(Theme.body(12, 700))
+                        .foregroundStyle(Theme.cyanSoft)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Capsule().fill(Theme.cyan.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open \(url.host() ?? "link")")
+            }
+        }
     }
 
     private var timeRange: String {
@@ -555,10 +589,10 @@ struct TaskCard: View {
                 Button {
                     withAnimation(.snappy) { store.toggleSubtask(sub.id, of: task.id) }
                 } label: {
-                    HStack(alignment: .top, spacing: 10) {
-                        CheckSquare(isOn: sub.isDone, tint: Theme.cyanSoft, size: 18)
+                    HStack(alignment: .top, spacing: 8) {
+                        CheckSquare(isOn: sub.isDone, tint: Theme.cyanSoft, size: 16)
                         Text(sub.title)
-                            .font(Theme.body(14))
+                            .font(Theme.body(13))
                             .foregroundStyle(sub.isDone ? Theme.textSecondary : Theme.textPrimary)
                             .strikethrough(sub.isDone, color: Theme.textSecondary)
                             .multilineTextAlignment(.leading)
@@ -575,6 +609,37 @@ struct TaskCard: View {
             }
         }
         .padding(.top, 2)
+    }
+}
+
+// MARK: - Links
+
+/// Finds web links in task text so cards can show a "Link" chip instead of the whole address.
+enum LinkText {
+    private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
+    private static func matches(in text: String) -> [NSTextCheckingResult] {
+        guard !text.isEmpty, let detector else { return [] }
+        return detector.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .filter { $0.url.map { ["http", "https"].contains($0.scheme?.lowercased() ?? "") } ?? false }
+    }
+
+    /// Every distinct link, in order of appearance.
+    static func links(in texts: [String]) -> [URL] {
+        var seen = Set<URL>()
+        return texts.flatMap { matches(in: $0).compactMap(\.url) }.filter { seen.insert($0).inserted }
+    }
+
+    /// The text with its links removed (and the whitespace they leave tidied up).
+    static func stripped(_ text: String) -> String {
+        var result = text
+        for m in matches(in: text).reversed() {
+            if let r = Range(m.range, in: result) { result.replaceSubrange(r, with: " ") }
+        }
+        return result
+            .replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: " *\\n *", with: "\n", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
@@ -597,7 +662,7 @@ private struct NowMarker: View {
                                      startPoint: .leading, endPoint: .trailing))
                 .frame(height: 1.5)
         }
-        .padding(.leading, TimelineMetrics.railWidth - 30)
+        .padding(.leading, max(0, TimelineMetrics.railWidth - 34))
     }
 }
 
@@ -609,18 +674,18 @@ private struct FreeWindowRow: View {
         let minutes = Int(end.timeIntervalSince(start) / 60)
         HStack(alignment: .center, spacing: 0) {
             Color.clear.frame(width: TimelineMetrics.railWidth)
-            Circle().strokeBorder(Theme.textTertiary, lineWidth: 1.5).frame(width: 10, height: 10)
+            Circle().strokeBorder(Theme.textTertiary, lineWidth: 1.5).frame(width: 9, height: 9)
                 .frame(width: TimelineMetrics.nodeWidth)
             HStack(spacing: 10) {
                 Image(systemName: "leaf").foregroundStyle(Theme.emeraldSoft)
-                Text("Free window").font(Theme.body(13, 700)).foregroundStyle(Theme.cyanSoft)
-                Text(DurationFormat.short(minutes)).font(Theme.body(13, 500)).foregroundStyle(Theme.textSecondary)
+                Text("Free window").font(Theme.body(12, 700)).foregroundStyle(Theme.cyanSoft)
+                Text(DurationFormat.short(minutes)).font(Theme.body(12, 500)).foregroundStyle(Theme.textSecondary)
                 Spacer()
             }
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(.horizontal, 12).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
-            .padding(.leading, 10)
+            .padding(.leading, 8)
         }
     }
 }

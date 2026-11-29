@@ -4,10 +4,42 @@
     "Localizable": [
       {
         "comment": "",
+        "key": "Rename Note",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 67
+        }
+      },
+      {
+        "comment": "",
         "key": "Delete “%@”?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 61
+          "startingLine": 79
+        }
+      },
+      {
+        "comment": "",
+        "key": "Title",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "Save",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 70
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cancel",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 77
         }
       },
       {
@@ -15,7 +47,7 @@
         "key": "Delete Note",
         "location": {
           "startingColumn": 20,
-          "startingLine": 64
+          "startingLine": 82
         }
       },
       {
@@ -23,7 +55,7 @@
         "key": "Notes",
         "location": {
           "startingColumn": 18,
-          "startingLine": 73
+          "startingLine": 91
         }
       },
       {
@@ -31,7 +63,7 @@
         "key": "Settings",
         "location": {
           "startingColumn": 37,
-          "startingLine": 92
+          "startingLine": 110
         }
       },
       {
@@ -39,7 +71,7 @@
         "key": "New Note",
         "location": {
           "startingColumn": 23,
-          "startingLine": 76
+          "startingLine": 94
         }
       },
       {
@@ -47,7 +79,7 @@
         "key": "No notes yet",
         "location": {
           "startingColumn": 18,
-          "startingLine": 101
+          "startingLine": 119
         }
       },
       {
@@ -55,7 +87,7 @@
         "key": "Write, type, sketch or draw a flowchart.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 102
+          "startingLine": 120
         }
       },
       {
@@ -63,7 +95,7 @@
         "key": "New Note",
         "location": {
           "startingColumn": 20,
-          "startingLine": 105
+          "startingLine": 123
         }
       },
       {
@@ -71,7 +103,7 @@
         "key": "Unpin",
         "location": {
           "startingColumn": 50,
-          "startingLine": 126
+          "startingLine": 144
         }
       },
       {
@@ -79,7 +111,15 @@
         "key": "Pin to Top",
         "location": {
           "startingColumn": 60,
-          "startingLine": 126
+          "startingLine": 144
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rename",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 146
         }
       },
       {
@@ -87,7 +127,7 @@
         "key": "Delete",
         "location": {
           "startingColumn": 36,
-          "startingLine": 128
+          "startingLine": 150
         }
       },
       {
@@ -95,7 +135,15 @@
         "key": "· %lld pages",
         "location": {
           "startingColumn": 48,
-          "startingLine": 192
+          "startingLine": 237
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add to Inbox",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 343
         }
       },
       {
@@ -103,7 +151,39 @@
         "key": "Clear this page?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 274
+          "startingLine": 350
+        }
+      },
+      {
+        "comment": "",
+        "key": "Title",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 344
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 345
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cancel",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 346
+        }
+      },
+      {
+        "comment": "",
+        "key": "A new Inbox task, titled with the selected writing. You can edit the title first.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 348
         }
       },
       {
@@ -111,7 +191,7 @@
         "key": "Clear Page",
         "location": {
           "startingColumn": 20,
-          "startingLine": 275
+          "startingLine": 351
         }
       },
       {
@@ -119,7 +199,7 @@
         "key": "Title",
         "location": {
           "startingColumn": 59,
-          "startingLine": 295
+          "startingLine": 374
         }
       },
       {
@@ -127,7 +207,7 @@
         "key": "",
         "location": {
           "startingColumn": 23,
-          "startingLine": 295
+          "startingLine": 374
         }
       },
       {
@@ -135,7 +215,7 @@
         "key": "More",
         "location": {
           "startingColumn": 33,
-          "startingLine": 337
+          "startingLine": 420
         }
       },
       {
@@ -143,7 +223,7 @@
         "key": "Type with keyboard",
         "location": {
           "startingColumn": 29,
-          "startingLine": 364
+          "startingLine": 447
         }
       },
       {
@@ -151,7 +231,7 @@
         "key": "Unpin",
         "location": {
           "startingColumn": 42,
-          "startingLine": 314
+          "startingLine": 396
         }
       },
       {
@@ -159,7 +239,15 @@
         "key": "Pin to Top",
         "location": {
           "startingColumn": 52,
-          "startingLine": 314
+          "startingLine": 396
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rename",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 400
         }
       },
       {
@@ -167,15 +255,15 @@
         "key": "Convert Handwriting to Notes",
         "location": {
           "startingColumn": 28,
-          "startingLine": 320
+          "startingLine": 403
         }
       },
       {
         "comment": "",
-        "key": "Refine Handwriting",
+        "key": "Refine Handwriting Now",
         "location": {
           "startingColumn": 32,
-          "startingLine": 322
+          "startingLine": 405
         }
       },
       {
@@ -183,7 +271,7 @@
         "key": "Add Page",
         "location": {
           "startingColumn": 28,
-          "startingLine": 325
+          "startingLine": 408
         }
       },
       {
@@ -191,7 +279,7 @@
         "key": "Delete This Page",
         "location": {
           "startingColumn": 32,
-          "startingLine": 327
+          "startingLine": 410
         }
       },
       {
@@ -199,7 +287,7 @@
         "key": "Clear Page",
         "location": {
           "startingColumn": 28,
-          "startingLine": 329
+          "startingLine": 412
         }
       },
       {
@@ -207,7 +295,7 @@
         "key": "Copy Text",
         "location": {
           "startingColumn": 28,
-          "startingLine": 331
+          "startingLine": 414
         }
       },
       {
@@ -215,7 +303,7 @@
         "key": "Start typing…",
         "location": {
           "startingColumn": 26,
-          "startingLine": 376
+          "startingLine": 459
         }
       },
       {
@@ -223,7 +311,7 @@
         "key": "Use as title:",
         "location": {
           "startingColumn": 22,
-          "startingLine": 403
+          "startingLine": 486
         }
       },
       {
@@ -231,7 +319,7 @@
         "key": "Undo refine",
         "location": {
           "startingColumn": 31,
-          "startingLine": 429
+          "startingLine": 532
         }
       },
       {
@@ -239,7 +327,23 @@
         "key": "%lld / %lld",
         "location": {
           "startingColumn": 18,
-          "startingLine": 450
+          "startingLine": 604
+        }
+      },
+      {
+        "comment": "",
+        "key": "Drag to scroll through pages. Tap a tool to draw.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 681
+        }
+      },
+      {
+        "comment": "",
+        "key": "Drag to scroll pages, pinch to zoom. Tap a tool to draw.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 682
         }
       },
       {
@@ -247,7 +351,31 @@
         "key": "Drag from one shape to another to connect them.",
         "location": {
           "startingColumn": 22,
-          "startingLine": 495
+          "startingLine": 699
+        }
+      },
+      {
+        "comment": "",
+        "key": "Highlight selection",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 718
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add selection to Inbox",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 727
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 729
         }
       },
       {
@@ -255,7 +383,15 @@
         "key": "Delete",
         "location": {
           "startingColumn": 29,
-          "startingLine": 605
+          "startingLine": 846
+        }
+      },
+      {
+        "comment": "",
+        "key": "Draw a loop around ink or text to move, recolor or highlight it. Tap the lasso again to add the writing to Inbox.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 736
         }
       },
       {
@@ -263,7 +399,7 @@
         "key": "Done",
         "location": {
           "startingColumn": 16,
-          "startingLine": 595
+          "startingLine": 836
         }
       },
       {
@@ -271,7 +407,7 @@
         "key": "Label",
         "location": {
           "startingColumn": 35,
-          "startingLine": 541
+          "startingLine": 782
         }
       },
       {
@@ -279,7 +415,7 @@
         "key": "Connector",
         "location": {
           "startingColumn": 22,
-          "startingLine": 561
+          "startingLine": 802
         }
       },
       {
@@ -287,7 +423,7 @@
         "key": "%@ color",
         "location": {
           "startingColumn": 41,
-          "startingLine": 583
+          "startingLine": 824
         }
       },
       {
@@ -295,7 +431,7 @@
         "key": "Notes",
         "location": {
           "startingColumn": 23,
-          "startingLine": 641
+          "startingLine": 882
         }
       },
       {
@@ -303,7 +439,7 @@
         "key": "Copy",
         "location": {
           "startingColumn": 24,
-          "startingLine": 644
+          "startingLine": 885
         }
       }
     ]

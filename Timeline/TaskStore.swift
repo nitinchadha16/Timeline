@@ -40,7 +40,7 @@ final class TaskStore {
         }
     }
 
-    var openInboxCount: Int { tasks.inbox.filter { !$0.isCompleted(on: nil) }.count }
+    var openInboxCount: Int { tasks.inbox.filter { !$0.isInboxCompleted }.count }
 
     func task(id: UUID) -> TaskItem? { tasks.first { $0.id == id } }
 
@@ -253,10 +253,22 @@ extension TaskStore {
     private func syncNotes(_ service: SyncService, store: NoteStore) async throws {
         let state = SyncState.load()
         let started = Date()
-        let pushed = store.notes.filter { $0.updatedAt > state.notesLastPushAt }
+        // Once after updating: upload every note again so it carries page pictures for the web app.
+        // Its time is nudged by a millisecond so the sheet accepts it as newer.
+        let backfill = !UserDefaults.standard.bool(forKey: Self.notePreviewsKey)
+        let changed = store.notes.filter { $0.updatedAt > state.notesLastPushAt }
+        let pushed = backfill ? store.notes : changed
+        let changedIDs = Set(changed.map(\.id))
         let sentTombstones = state.noteTombstones
         let rows = try await service.syncNotes(
-            changes: pushed.map { $0.sheetRow.merging(["content": $0.syncContent]) { a, _ in a } },
+            changes: pushed.map { note in
+                var row = note.sheetRow
+                if !changedIDs.contains(note.id) {
+                    row["updatedAt"] = ISODate.string(note.updatedAt.addingTimeInterval(0.001))
+                }
+                row["content"] = note.syncContent
+                return row
+            },
             deletes: sentTombstones.map { ["id": $0.key.uuidString, "deletedAt": ISODate.string($0.value)] })
 
         let pushedIDs = Set(pushed.map(\.id))
@@ -293,11 +305,14 @@ extension TaskStore {
             && note.updatedAt <= state.notesLastPushAt {
             store.removeRemote(note.id)
         }
+        if backfill { UserDefaults.standard.set(true, forKey: Self.notePreviewsKey) }
         SyncState.update {
             $0.notesLastPushAt = started
             for (id, date) in sentTombstones where $0.noteTombstones[id] == date { $0.noteTombstones[id] = nil }
         }
     }
+
+    private static let notePreviewsKey = "notePreviewsUploaded"
 
     private func syncDrawings(_ service: SyncService, rows: [SheetRow]) async throws {
         let live = Set(tasks.map(\.id))

@@ -4,10 +4,18 @@
     "Localizable": [
       {
         "comment": "",
+        "key": "New Note",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 141
+        }
+      },
+      {
+        "comment": "",
         "key": "New Task",
         "location": {
           "startingColumn": 35,
-          "startingLine": 137
+          "startingLine": 150
         }
       },
       {
@@ -15,7 +23,7 @@
         "key": "New Task",
         "location": {
           "startingColumn": 27,
-          "startingLine": 202
+          "startingLine": 215
         }
       },
       {
@@ -23,7 +31,7 @@
         "key": "Scan Teams Calendar",
         "location": {
           "startingColumn": 31,
-          "startingLine": 214
+          "startingLine": 227
         }
       },
       {
@@ -31,7 +39,7 @@
         "key": "Date",
         "location": {
           "startingColumn": 32,
-          "startingLine": 243
+          "startingLine": 256
         }
       },
       {
@@ -39,7 +47,7 @@
         "key": "Timeline",
         "location": {
           "startingColumn": 22,
-          "startingLine": 279
+          "startingLine": 292
         }
       },
       {
@@ -47,7 +55,7 @@
         "key": "AURORA",
         "location": {
           "startingColumn": 22,
-          "startingLine": 280
+          "startingLine": 293
         }
       },
       {
@@ -55,7 +63,7 @@
         "key": "%lld",
         "location": {
           "startingColumn": 26,
-          "startingLine": 304
+          "startingLine": 317
         }
       },
       {
@@ -63,7 +71,7 @@
         "key": "%lld",
         "location": {
           "startingColumn": 26,
-          "startingLine": 333
+          "startingLine": 346
         }
       },
       {
@@ -71,7 +79,7 @@
         "key": "Add task or meeting",
         "location": {
           "startingColumn": 33,
-          "startingLine": 371
+          "startingLine": 384
         }
       },
       {
@@ -79,7 +87,7 @@
         "key": "Settings",
         "location": {
           "startingColumn": 26,
-          "startingLine": 376
+          "startingLine": 389
         }
       },
       {
@@ -87,7 +95,7 @@
         "key": "%lld",
         "location": {
           "startingColumn": 34,
-          "startingLine": 399
+          "startingLine": 412
         }
       }
     ]

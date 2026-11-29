@@ -508,6 +508,8 @@ struct TaskEditorView: View {
                 }
             }
 
+            if task.repeatRule.unit == .day { weekdayPicker }
+
             if task.repeatRule.isRepeating {
                 Toggle(isOn: Binding(
                     get: { task.repeatRule.endDate != nil },
@@ -532,14 +534,44 @@ struct TaskEditorView: View {
         }
     }
 
+    /// Daily repeats: tap a day to skip it (e.g. no Sundays). At least one day stays on.
+    private var weekdayPicker: some View {
+        let first = calendar.firstWeekday
+        let order = (0..<7).map { (first - 1 + $0) % 7 + 1 }
+        let chosen = task.repeatRule.weekdays ?? Set(1...7)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("On these days").font(Theme.body(13, 650)).foregroundStyle(Theme.textSecondary)
+            HStack(spacing: 6) {
+                ForEach(order, id: \.self) { d in
+                    let on = chosen.contains(d)
+                    Button {
+                        var days = chosen
+                        if on { days.remove(d) } else { days.insert(d) }
+                        guard !days.isEmpty else { return }
+                        withAnimation(.snappy) { task.repeatRule.weekdays = days.count == 7 ? nil : days }
+                    } label: {
+                        Text(calendar.veryShortWeekdaySymbols[d - 1])
+                            .font(Theme.body(14, 700))
+                            .foregroundStyle(on ? Theme.onViolet : Theme.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .background(Circle().fill(on ? Theme.violetSoft : Theme.surface2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(calendar.weekdaySymbols[d - 1])
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+    }
+
     private func apply(_ preset: RepeatPreset) {
         withAnimation(.snappy) {
             customRepeat = preset == .custom
             switch preset {
             case .never: task.repeatRule = .never
             case .daily: task.repeatRule.unit = .day; task.repeatRule.interval = 1
-            case .weekly: task.repeatRule.unit = .week; task.repeatRule.interval = 1
-            case .monthly: task.repeatRule.unit = .month; task.repeatRule.interval = 1
+            case .weekly: task.repeatRule.unit = .week; task.repeatRule.interval = 1; task.repeatRule.weekdays = nil
+            case .monthly: task.repeatRule.unit = .month; task.repeatRule.interval = 1; task.repeatRule.weekdays = nil
             case .custom:
                 if task.repeatRule.unit == nil { task.repeatRule.unit = .day }
                 if task.repeatRule.interval < 2 { task.repeatRule.interval = 2 }

@@ -60,6 +60,9 @@ nonisolated struct RepeatRule: Codable, Hashable, Sendable {
     var unit: RepeatUnit?
     var interval: Int = 1
     var endDate: Date?
+    /// Daily repeats only: the weekdays it happens on (`Calendar` numbering, 1 = Sunday).
+    /// nil means every day.
+    var weekdays: Set<Int>?
 
     static let never = RepeatRule(unit: nil)
 
@@ -77,10 +80,33 @@ nonisolated struct RepeatRule: Codable, Hashable, Sendable {
         } else {
             text = "Every \(interval) \(unit.label(plural: true))"
         }
+        if unit == .day, let days = activeWeekdays {
+            if interval <= 1, days == [2, 3, 4, 5, 6] {
+                text = "Every weekday"
+            } else if days.count == 6, let skipped = Set(1...7).subtracting(days).first {
+                text += " except " + Self.dayList([skipped])
+            } else {
+                text += " on " + Self.dayList(days)
+            }
+        }
         if let endDate {
             text += " until \(endDate.formatted(.dateTime.month(.abbreviated).day()))"
         }
         return text
+    }
+
+    /// The chosen weekdays, or nil when every day counts (none chosen, or all seven).
+    var activeWeekdays: Set<Int>? {
+        guard unit == .day, let weekdays, !weekdays.isEmpty, weekdays.count < 7 else { return nil }
+        return weekdays
+    }
+
+    /// "Mon, Wed, Fri", in the calendar's week order.
+    static func dayList(_ days: Set<Int>, calendar: Calendar = .current) -> String {
+        let first = calendar.firstWeekday
+        return days.sorted { ($0 - first + 7) % 7 < ($1 - first + 7) % 7 }
+            .map { calendar.shortWeekdaySymbols[$0 - 1] }
+            .joined(separator: ", ")
     }
 
     /// Whether a series starting on `start` has an occurrence on the calendar day `day`.
@@ -95,7 +121,11 @@ nonisolated struct RepeatRule: Codable, Hashable, Sendable {
         switch unit {
         case .day, .week:
             let days = calendar.dateComponents([.day], from: startDay, to: targetDay).day ?? 0
-            return days % (unit == .day ? n : n * 7) == 0
+            guard days % (unit == .day ? n : n * 7) == 0 else { return false }
+            if let allowed = activeWeekdays {
+                return allowed.contains(calendar.component(.weekday, from: targetDay))
+            }
+            return true
         case .month:
             // Use the difference of the year/month components, not elapsed time.
             let s = calendar.dateComponents([.year, .month, .day], from: startDay)
@@ -189,6 +219,15 @@ nonisolated struct TaskItem: Codable, Hashable, Sendable, Identifiable {
         completedKeys.contains(completionKey(for: day))
     }
 
+    /// Has a date but no time, and doesn't repeat: listed in the Inbox as well as on its day.
+    var isDatedWithoutTime: Bool { start != nil && isAllDay && !repeatRule.isRepeating }
+
+    /// The day an Inbox card checks off: its date for a dated task, nil for an undated one.
+    var inboxDay: Date? { isDatedWithoutTime ? start : nil }
+
+    /// Done, as the Inbox sees it.
+    var isInboxCompleted: Bool { isCompleted(on: inboxDay) }
+
     func occurs(on day: Date, calendar: Calendar = .current) -> Bool {
         guard let start else { return false }
         return repeatRule.occurs(on: day, seriesStart: start, calendar: calendar)
@@ -257,7 +296,8 @@ nonisolated extension Array where Element == TaskItem {
         .sorted { $0.start == $1.start ? $0.task.title < $1.task.title : $0.start < $1.start }
     }
 
-    var inbox: [TaskItem] { filter { $0.start == nil } }
+    /// Undated tasks, plus tasks that have a date but no time.
+    var inbox: [TaskItem] { filter { $0.start == nil || $0.isDatedWithoutTime } }
 }
 
 // MARK: - Formatting helpers

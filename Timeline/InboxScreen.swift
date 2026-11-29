@@ -16,12 +16,12 @@ struct InboxScreen: View {
 
     var body: some View {
         let inbox = store.inbox
-        let open = inbox.filter { !$0.isCompleted(on: nil) && matches($0) }
-        let completed = inbox.filter { $0.isCompleted(on: nil) }
+        let open = inbox.filter { !$0.isInboxCompleted && matches($0) }
+        let completed = inbox.filter(\.isInboxCompleted)
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header(count: inbox.filter { !$0.isCompleted(on: nil) }.count)
+                header(count: inbox.filter { !$0.isInboxCompleted }.count)
                 capture
                 chips(inbox)
 
@@ -167,7 +167,7 @@ struct InboxScreen: View {
     }
 
     private func chips(_ inbox: [TaskItem]) -> some View {
-        let open = inbox.filter { !$0.isCompleted(on: nil) }
+        let open = inbox.filter { !$0.isInboxCompleted }
         return ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 chip(.all, "All", open.count, Theme.violetSoft)
@@ -205,7 +205,7 @@ struct InboxScreen: View {
         VStack(spacing: 10) {
             Image(systemName: "tray").font(.system(size: 30)).foregroundStyle(Theme.violetSoft)
             Text("Inbox zero").font(Theme.display(18, 600)).foregroundStyle(Theme.textPrimary)
-            Text("Tasks without a date land here.").font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+            Text("Tasks without a date or time land here.").font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 50)
@@ -221,15 +221,17 @@ private struct InboxCard: View {
     var compact = false
     var onEdit: (TaskItem) -> Void
 
-    private var done: Bool { task.isCompleted(on: nil) }
+    private var done: Bool { task.isInboxCompleted }
+    @AppStorage(SettingsKey.cardPalette) private var cardPalette: CardPalette = CardPalette.saved
     private var accent: Color { Theme.color(for: task.category) }
+    private var stripe: AnyShapeStyle { Theme.stripe(for: task.id, category: task.category, palette: cardPalette) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 Button {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                        store.toggle(task.id, on: nil)
+                        store.toggle(task.id, on: task.inboxDay)
                     }
                 } label: {
                     ZStack {
@@ -250,12 +252,12 @@ private struct InboxCard: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.title)
-                        .font(Theme.display(17, 600))
+                        .font(Theme.display(15, 600))
                         .foregroundStyle(done ? Theme.textSecondary : Theme.textPrimary)
                         .strikethrough(done, color: Theme.textSecondary)
                         .lineLimit(2)
                     if !task.notes.isEmpty {
-                        Text(task.notes).font(Theme.body(14)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                        Text(task.notes).font(Theme.body(13)).foregroundStyle(Theme.textSecondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 4)
@@ -265,14 +267,16 @@ private struct InboxCard: View {
             }
 
             HStack(spacing: 8) {
-                Label(DurationFormat.short(task.durationMinutes), systemImage: "timer")
-                    .font(Theme.body(13, 650))
-                    .foregroundStyle(Theme.textPrimary)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(Capsule().fill(Theme.surface2))
+                if let day = task.inboxDay {
+                    Label(day.formatted(.dateTime.month(.abbreviated).day()), systemImage: "calendar")
+                        .font(Theme.body(12, 650))
+                        .foregroundStyle(Theme.violetSoft)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Capsule().fill(Theme.violet.opacity(0.12)))
+                }
                 if !compact {
                     Text("#\(task.category.rawValue)")
-                        .font(Theme.body(13, 600))
+                        .font(Theme.body(12, 600))
                         .foregroundStyle(accent)
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .background(Capsule().fill(accent.opacity(0.1)))
@@ -284,13 +288,15 @@ private struct InboxCard: View {
                 Spacer()
                 if !done {
                     Button {
+                        // A dated task keeps its date and gets a time.
                         var t = task
-                        t.start = TaskEditorView.suggestedStart(on: .now)
+                        t.start = TaskEditorView.suggestedStart(on: task.inboxDay ?? .now)
+                        t.isAllDay = false
                         onEdit(t)
                     } label: {
                         Label("Schedule", systemImage: "calendar.badge.plus")
-                            .labelStyle(CompactLabelStyle(iconOnly: compact))
-                            .font(Theme.body(13, 650))
+                            .labelStyle(CompactLabelStyle(iconOnly: true))
+                            .font(Theme.body(12, 650))
                             .lineLimit(1)
                             .fixedSize()
                             .foregroundStyle(Theme.violetSoft)
@@ -306,7 +312,7 @@ private struct InboxCard: View {
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface1.opacity(0.9)))
         .overlay(alignment: .leading) {
-            Rectangle().fill(accent.opacity(done ? 0.3 : 1)).frame(width: 5)
+            Rectangle().fill(stripe).opacity(done ? 0.3 : 1).frame(width: 5)
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.hairline))
@@ -319,6 +325,7 @@ private struct InboxCard: View {
             Button("Schedule for Today", systemImage: "calendar") {
                 var t = task
                 t.start = TaskEditorView.suggestedStart(on: .now)
+                t.isAllDay = false
                 store.upsert(t)
             }
             Divider()

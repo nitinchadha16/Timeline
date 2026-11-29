@@ -116,6 +116,7 @@ private struct WorkspaceView: View {
     var onScan: (() -> Void)?
 
     @State private var columns: NavigationSplitViewVisibility = .all
+    @State private var newNoteRequest = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
@@ -132,6 +133,18 @@ private struct WorkspaceView: View {
                     .ignoresSafeArea()
                 }
                 .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            newNoteRequest = true
+                            withAnimation(.snappy) { tab = .notes }
+                        } label: {
+                            Label("New Note", systemImage: "square.and.pencil")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Theme.violetSoft)
+                        .keyboardShortcut("n", modifiers: [.command, .shift])
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         Button(action: onAdd) {
                             Label("New Task", systemImage: "plus")
@@ -177,7 +190,7 @@ private struct WorkspaceView: View {
         case .inbox:
             InboxScreen(onEdit: onEdit)
         case .notes:
-            NotesScreen()
+            NotesScreen(newNoteRequest: $newNoteRequest)
         case .settings:
             SettingsScreen()
         }

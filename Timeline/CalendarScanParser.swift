@@ -57,6 +57,39 @@ nonisolated enum CalendarScanParser {
         func minutes(atY y: Double) -> Double { (y - origin) / perMinute }
     }
 
+    /// The colour behind a piece of text: what most of its box is.
+    private static func textFill(_ r: CGRect, bitmap: ScanBitmap) -> RGB? {
+        let x0 = bitmap.px(r.minX + r.width * 0.1), x1 = bitmap.px(r.maxX - r.width * 0.1)
+        let y0 = bitmap.px(r.minY, vertical: true), y1 = bitmap.px(r.maxY, vertical: true)
+        guard x1 > x0 + 2, y1 > y0 else { return nil }
+        return bitmap.mode(x: x0...x1, y: y0...y1)
+    }
+
+    /// The grid's empty background. Usually the most common colour, but on a busy day the
+    /// meeting boxes can cover most of the grid (Outlook's day view on a phone), so of the colours
+    /// that cover a good share of it, it is the one with the least text written on it.
+    private static func gridBackground(bitmap: ScanBitmap, x: ClosedRange<Int>, y: ClosedRange<Int>,
+                                       textFills: [RGB]) -> RGB {
+        let colors = bitmap.modes(x: x, y: y)
+        guard let top = colors.first else { return RGB(r: 0, g: 0, b: 0) }
+        let total = colors.reduce(0) { $0 + $1.count }
+        // Neighbouring 16-level buckets are one colour that straddles a bucket edge.
+        var merged: [(color: RGB, count: Int)] = []
+        for c in colors {
+            if let i = merged.firstIndex(where: { $0.color.dist(c.color) < 12 }) {
+                merged[i].count += c.count
+            } else {
+                merged.append(c)
+            }
+        }
+        let large = merged.filter { $0.count * 100 >= total * 12 }
+        guard large.count > 1 else { return top.color }
+        func texts(_ c: RGB) -> Int { textFills.filter { $0.dist(c) < 14 }.count }
+        return large.min { a, b in
+            texts(a.color) != texts(b.color) ? texts(a.color) < texts(b.color) : a.count > b.count
+        }?.color ?? top.color
+    }
+
     /// "10 AM", "1 PM", "10:00", "Noon".
     static func hourLabel(_ text: String) -> Int? {
         let t = text.trimmingCharacters(in: .whitespaces).lowercased()
@@ -134,10 +167,14 @@ nonisolated enum CalendarScanParser {
         let H = bitmap.height
         let gutter = bitmap.px(axis.gutterX)
         let labelYs = axis.labels.map { items[$0].rect.midY }
-        let bg = bitmap.mode(x: gutter...(bitmap.width - 1),
-                             y: bitmap.px(labelYs.min()!, vertical: true)...bitmap.px(labelYs.max()!, vertical: true))
+        let gridY = bitmap.px(labelYs.min()!, vertical: true)...bitmap.px(labelYs.max()!, vertical: true)
 
         let candidates = items.indices.filter { !axis.labels.contains($0) && items[$0].rect.minX >= axis.gutterX - 0.01 }
+        let bg = gridBackground(bitmap: bitmap, x: gutter...(bitmap.width - 1), y: gridY,
+                                textFills: candidates.filter { j in
+                                    let y = bitmap.px(items[j].rect.midY, vertical: true)
+                                    return gridY.contains(y)
+                                }.compactMap { textFill(items[$0].rect, bitmap: bitmap) })
         var assigned = Set<Int>()
         var meetings: [ScannedMeeting] = []
 
@@ -146,20 +183,19 @@ nonisolated enum CalendarScanParser {
             guard r.width > 0.02 else { continue }
             let x0 = bitmap.px(r.minX + r.width * 0.1), x1 = bitmap.px(r.maxX - r.width * 0.1)
             let ty0 = bitmap.px(r.minY, vertical: true), ty1 = bitmap.px(r.maxY, vertical: true)
-            guard x1 > x0 + 2, ty1 > ty0 else { continue }
-            // The box colour is what most of the text's background is.
-            let fill = bitmap.mode(x: x0...x1, y: ty0...ty1)
+            guard x1 > x0 + 2, ty1 > ty0, let fill = textFill(r, bitmap: bitmap) else { continue }
             let contrast = fill.dist(bg)
             guard contrast >= 14 else { continue }
             let near = max(6, contrast / 2)
             func isBackground(_ c: RGB) -> Bool { c.dist(bg) < near && c.dist(bg) < c.dist(fill) }
+            // A gap between boxes is one long run of background. Dark text on a light box over a
+            // dark grid looks like background pixel by pixel, but only in short runs between letters.
             func isGap(_ y: Int) -> Bool {
-                var hits = 0, total = 0
-                for x in stride(from: x0, through: x1, by: 1) {
-                    total += 1
-                    if isBackground(bitmap.color(x, y)) { hits += 1 }
+                var run = 0, longest = 0
+                for x in x0...x1 {
+                    if isBackground(bitmap.color(x, y)) { run += 1; longest = max(longest, run) } else { run = 0 }
                 }
-                return hits * 10 >= total * 6
+                return longest * 10 >= (x1 - x0 + 1) * 6
             }
 
             let midRow = (ty0 + ty1) / 2
@@ -197,6 +233,12 @@ nonisolated enum CalendarScanParser {
             let endMin = axis.minutes(atY: Double(box.maxY))
             let start = snap(startMin), end = snap(endMin)
             guard start >= 0, start < 24 * 60, end - start >= 5, end - start <= 12 * 60 else { continue }
+            // A meeting box lies in the time grid. A region running off the top or bottom of the
+            // picture well past the hour labels is the app's header or tab bar, not a meeting.
+            let firstLabel = labelYs.min()!, lastLabel = labelYs.max()!
+            let hour = CGFloat(axis.perMinute * 60)
+            if box.minY < firstLabel - hour * 1.5, top <= 2 || box.minY < 0.1 { continue }
+            if box.maxY > lastLabel + hour * 1.5, bottom >= H - 3 { continue }
             let title = boxTitle(members.map { items[$0] })
             guard !title.isEmpty else { continue }
             guard let date = calendar.date(bySettingHour: start / 60, minute: start % 60, second: 0, of: .now) else { continue }
@@ -223,7 +265,10 @@ nonisolated enum CalendarScanParser {
         var parts: [String] = []
         var height: CGFloat = 0, lastBottom: CGFloat = 0
         for line in sorted {
-            let text = stripIcon(cleanTitle(line.text))
+            let whole = stripIcon(cleanTitle(line.text))
+            // A line that is all details ends the title (checked before trimming details off).
+            if !parts.isEmpty, isDetailLine(whole) { break }
+            let text = stripDetails(whole)
             if parts.isEmpty {
                 guard isTitleCandidate(text), !isDetailLine(text) else { continue }
                 parts.append(text)
@@ -237,6 +282,15 @@ nonisolated enum CalendarScanParser {
             lastBottom = max(lastBottom, line.rect.maxY)
         }
         return parts.joined(separator: " ")
+    }
+
+    /// Vision often reads the title and the smaller text after it as one line:
+    /// "Xstream iOS DSM Microsoft Teams Meeting".
+    private static func stripDetails(_ text: String) -> String {
+        let cut = text.replacingOccurrences(
+            of: #"(?i)[\s;,]+(microsoft teams meeting|microsoft teams|teams meeting|online meeting|zoom meeting|google meet)\b.*$"#,
+            with: "", options: .regularExpression)
+        return cut.isEmpty ? text : cut
     }
 
     private static func isDetailLine(_ text: String) -> Bool {
@@ -408,6 +462,13 @@ nonisolated enum CalendarScanParser {
         let t = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
         guard t.count >= 2, t.rangeOfCharacter(from: .letters) != nil else { return false }
         if noise.contains(t) { return false }
+        // The day's heading ("25 Wed", "Wednesday 25") and the app's own buttons.
+        if t.range(of: #"^(\d{1,2}\s+)?(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?(\s+\d{1,2})?$"#, options: .regularExpression) != nil {
+            return false
+        }
+        if t.range(of: #"^\W*\w?\W*(reply|reply all|forward|email|mail|apps|new event)$"#, options: .regularExpression) != nil {
+            return false
+        }
         if parseTimes(text) != nil || parseDuration(text) != nil { return false }
         if detectDay(text, calendar: .current) != nil, t.count < 24 { return false }
         return true
@@ -533,5 +594,23 @@ nonisolated struct ScanBitmap {
         }
         guard let top = buckets.values.max(by: { $0.n < $1.n }) else { return RGB(r: 0, g: 0, b: 0) }
         return RGB(r: top.r / top.n, g: top.g / top.n, b: top.b / top.n)
+    }
+
+    /// Every colour in a region with how many samples it has, most common first.
+    func modes(x: ClosedRange<Int>, y: ClosedRange<Int>) -> [(color: RGB, count: Int)] {
+        let step = max(1, Int((Double(x.count * y.count) / 40_000).squareRoot()))
+        var buckets: [Int: (n: Int, r: Int, g: Int, b: Int)] = [:]
+        for yy in stride(from: y.lowerBound, through: y.upperBound, by: step) {
+            for xx in stride(from: x.lowerBound, through: x.upperBound, by: step) {
+                let c = color(xx, yy)
+                let key = (c.r >> 4) << 8 | (c.g >> 4) << 4 | (c.b >> 4)
+                var e = buckets[key] ?? (0, 0, 0, 0)
+                e.n += 1; e.r += c.r; e.g += c.g; e.b += c.b
+                buckets[key] = e
+            }
+        }
+        return buckets.values
+            .map { (RGB(r: $0.r / $0.n, g: $0.g / $0.n, b: $0.b / $0.n), $0.n) }
+            .sorted { $0.1 > $1.1 }
     }
 }

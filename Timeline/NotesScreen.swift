@@ -6,9 +6,13 @@ import SwiftUI
 struct NotesScreen: View {
     @Environment(NoteStore.self) private var notes
     var onSettings: (() -> Void)?
+    /// Set from outside (the iPad toolbar's New Note) to open a new note here.
+    var newNoteRequest: Binding<Bool> = .constant(false)
 
     @State private var open: NoteRoute?
     @State private var confirmDelete: Note?
+    @State private var renaming: Note?
+    @State private var renameText = ""
 
     private let columns = [GridItem(.adaptive(minimum: 160, maximum: 260), spacing: 14)]
 
@@ -57,6 +61,20 @@ struct NotesScreen: View {
                 .presentationCornerRadius(32)
                 .presentationBackground(Theme.canvas)
                 .interactiveDismissDisabled(false)
+        }
+        .onAppear(perform: takeNewNoteRequest)
+        .onChange(of: newNoteRequest.wrappedValue) { takeNewNoteRequest() }
+        .alert("Rename Note", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Title", text: $renameText)
+                .textInputAutocapitalization(.sentences)
+            Button("Save") {
+                if var n = renaming.flatMap({ notes.note(id: $0.id) }) {
+                    n.title = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    notes.save(n)
+                }
+                renaming = nil
+            }
+            Button("Cancel", role: .cancel) { renaming = nil }
         }
         .confirmationDialog("Delete “\(confirmDelete?.displayTitle ?? "")”?",
                             isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }),
@@ -125,11 +143,21 @@ struct NotesScreen: View {
                         .contextMenu {
                             Button(note.pinned ? "Unpin" : "Pin to Top",
                                    systemImage: note.pinned ? "pin.slash" : "pin") { notes.togglePin(note.id) }
+                            Button("Rename", systemImage: "pencil") {
+                                renameText = note.title
+                                renaming = note
+                            }
                             Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = note }
                         }
                 }
             }
         }
+    }
+
+    private func takeNewNoteRequest() {
+        guard newNoteRequest.wrappedValue else { return }
+        newNoteRequest.wrappedValue = false
+        newNote()
     }
 
     /// The editor saves it once something is written.
@@ -169,9 +197,26 @@ private struct PadNoteSizing: PresentationSizing {
 private struct NoteCard: View {
     var note: Note
 
+    /// The first page's drawing, or the typed text when the note has no canvas content.
+    @ViewBuilder private var preview: some View {
+        let page = note.pages.first(where: { !$0.isEmpty })
+        let text = note.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if page == nil, !text.isEmpty {
+            Text(text)
+                .font(Theme.body(11))
+                .foregroundStyle(Theme.textSecondary)
+                .lineSpacing(2)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(10)
+        } else {
+            PageThumbnail(page: page ?? NotePage())
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PageThumbnail(page: note.pages.first ?? NotePage())
+            preview
                 .frame(height: 130)
                 .frame(maxWidth: .infinity)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface2))
@@ -206,11 +251,17 @@ private struct NoteCard: View {
 
 struct NoteEditorView: View {
     @Environment(NoteStore.self) private var notes
+    @Environment(TaskStore.self) private var taskStore
     @Environment(\.dismiss) private var dismiss
     let noteID: UUID
 
     @AppStorage(SettingsKey.refineHandwriting) private var refineEnabled = true
+    /// Handwriting turns into neat text by itself after a pause (the wand in the canvas toolbar).
+    @AppStorage(SettingsKey.autoRefine) private var autoRefine = false
     @AppStorage(SettingsKey.noteKeyboard) private var keyboardByDefault = UIDevice.current.userInterfaceIdiom == .phone
+    /// Strokes on the page when it was last refined (or opened). Auto-refine only reads the
+    /// strokes written after these.
+    @State private var refinedStrokeCount = 0
     /// Typing with the keyboard instead of writing on the canvas.
     @State private var typing = false
     /// The canvas fills the whole screen.
@@ -227,10 +278,26 @@ struct NoteEditorView: View {
     @State private var inkVersion = 0
     @State private var titleSuggestion: String?
     @State private var working: String?
-    @State private var refineUndo: (page: Int, before: NotePage)?
+    /// Undo for this page, newest last: ink strokes, refines and lasso edits in the order made.
+    @State private var undoStack: [UndoEntry] = []
+    /// The drawing as of the last recorded step, so a new stroke can be undone back to it.
+    @State private var lastDrawing = PKDrawing()
+    @State private var lasso: LassoSelection?
+    /// "Add to Inbox" from a lasso selection: the title read from its handwriting.
+    @State private var lassoTaskTitle = ""
+    @State private var showLassoTask = false
+    /// One eraser stroke: refined text it rubs out is undone together with the ink it erases.
+    @State private var eraseSession = false
+    @State private var erasePushed = false
+    @State private var mergeEraseInk = false
+    /// The page at the top of the page scroll.
+    @State private var visiblePage: UUID?
     @State private var notice: String?
     @State private var widthPopover: ScribbleTool?
     @State private var confirmClear = false
+    @State private var showLineSpacing = false
+    /// iPhone: touches move and zoom the page until drawing is turned on in the toolbar.
+    @State private var drawingEnabled = UIDevice.current.userInterfaceIdiom != .phone
     @FocusState private var titleFocused: Bool
     @FocusState private var textFocused: Bool
 
@@ -245,6 +312,7 @@ struct NoteEditorView: View {
         .onAppear(perform: load)
         .onDisappear(perform: close)
         .task(id: inkVersion) { await suggestTitle() }
+        .task(id: inkVersion) { await autoRefineAfterPause() }
         .task(id: note) {
             // Debounced autosave: dragging a shape changes the note many times a second.
             guard loaded else { return }
@@ -272,13 +340,23 @@ struct NoteEditorView: View {
         .padding(.top, 14)
         .padding(.bottom, 8)
         .background(Theme.canvas)
+        .alert("Add to Inbox", isPresented: $showLassoTask) {
+            TextField("Title", text: $lassoTaskTitle)
+            Button("Add") { addLassoTask() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("A new Inbox task, titled with the selected writing. You can edit the title first.")
+        }
         .confirmationDialog("Clear this page?", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("Clear Page", role: .destructive) {
-                clearToken += 1
+                pushLayerUndo()
+                setDrawing(PKDrawing())
+                lasso = nil
                 note.pages[pageIndex].shapes = []
                 note.pages[pageIndex].connectors = []
                 note.pages[pageIndex].texts = []
                 selection = nil
+                refinedStrokeCount = 0
             }
         }
         .onChange(of: note.text) { _, text in
@@ -298,6 +376,9 @@ struct NoteEditorView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .focused($titleFocused)
                 .submitLabel(.done)
+                .onSubmit { titleFocused = false }
+                .frame(minWidth: 80, minHeight: 34)
+                .layoutPriority(1)
             if let working {
                 HStack(spacing: 4) {
                     ProgressView().controlSize(.mini)
@@ -315,12 +396,13 @@ struct NoteEditorView: View {
                     Button(note.pinned ? "Unpin" : "Pin to Top", systemImage: note.pinned ? "pin.slash" : "pin") {
                         note.pinned.toggle()
                     }
-                    Divider()
                 }
+                Button("Rename", systemImage: "pencil") { titleFocused = true }
+                Divider()
                 if !typing {
                     Button("Convert Handwriting to Notes", systemImage: "text.viewfinder") { Task { await convertToText() } }
                     if refineEnabled {
-                        Button("Refine Handwriting", systemImage: "wand.and.stars") { Task { await refine() } }
+                        Button("Refine Handwriting Now", systemImage: "wand.and.stars") { Task { await refine() } }
                     }
                     Divider()
                     Button("Add Page", systemImage: "doc.badge.plus", action: addPage)
@@ -415,9 +497,21 @@ struct NoteEditorView: View {
     // MARK: Board
 
     private var board: some View {
-        NoteBoard(page: pageBinding, drawing: $drawing, selection: $selection, mode: mode, tools: tools,
-                  clearToken: clearToken, undoToken: undoToken,
-                  onInkChange: { inkVersion += 1 })
+        // Pages are stacked and scroll vertically as one long sheet. Each page keeps its own
+        // canvas; the one written or tapped on is the page being edited (`pageIndex`).
+        GeometryReader { geo in
+            ScrollView(.vertical) {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(note.pages.enumerated()), id: \.element.id) { i, page in
+                        pageView(i, height: geo.size.height)
+                            .id(page.id)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollIndicators(.automatic)
+            .scrollPosition(id: $visiblePage, anchor: .top)
+        }
             .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface1))
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.hairline))
@@ -431,9 +525,9 @@ struct NoteEditorView: View {
                         .background(Capsule().fill(Theme.surface2))
                         .padding(8)
                         .transition(.opacity)
-                } else if refineUndo != nil {
+                } else if case .refine = undoStack.last?.step {
                     Button {
-                        undoRefine()
+                        undo()
                     } label: {
                         Label("Undo refine", systemImage: "arrow.uturn.backward")
                             .font(Theme.body(12, 700))
@@ -447,21 +541,72 @@ struct NoteEditorView: View {
             .frame(maxHeight: .infinity)
     }
 
-    private var pageBinding: Binding<NotePage> {
-        Binding(get: { note.pages[min(pageIndex, note.pages.count - 1)] },
-                set: { note.pages[min(pageIndex, note.pages.count - 1)] = $0 })
+    private func pageView(_ i: Int, height: CGFloat) -> some View {
+        NoteBoard(page: pageBinding(i), drawing: drawingBinding(i), selection: $selection, mode: mode, tools: tools,
+                  clearToken: clearToken, undoToken: undoToken,
+                  onInkChange: inkChanged,
+                  lasso: $lasso,
+                  onLassoMove: moveLasso,
+                  onActivate: { activate(i) },
+                  onEraserTouch: { point in
+                      if point != nil { activate(i) }
+                      eraserTouched(point)
+                  },
+                  zoomable: !isPad,
+                  navigating: !drawingEnabled)
+            .frame(height: height)
+            .overlay(alignment: .bottom) {
+                if i < note.pages.count - 1 {
+                    Rectangle()
+                        .fill(Theme.textTertiary.opacity(0.35))
+                        .frame(height: 1)
+                        .mask(HStack(spacing: 6) { ForEach(0..<120, id: \.self) { _ in Rectangle().frame(width: 6) } })
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+
+    private func pageBinding(_ i: Int) -> Binding<NotePage> {
+        Binding(get: { note.pages.indices.contains(i) ? note.pages[i] : NotePage() },
+                set: { if note.pages.indices.contains(i) { note.pages[i] = $0 } })
+    }
+
+    /// The page being edited uses the live `drawing`; a stroke on another page makes that page
+    /// the one being edited first, so the stroke is recorded (and undoable) there.
+    private func drawingBinding(_ i: Int) -> Binding<PKDrawing> {
+        if i == pageIndex { return $drawing }
+        return Binding(get: { note.pages.indices.contains(i) ? note.pages[i].pkDrawing : PKDrawing() },
+                       set: { new in
+                           activate(i)
+                           drawing = new
+                       })
+    }
+
+    /// Makes page `i` the one being edited (its ink becomes the live drawing).
+    private func activate(_ i: Int) {
+        guard i != pageIndex, note.pages.indices.contains(i) else { return }
+        commitDrawing()
+        pageIndex = i
+        setDrawing(note.pages[i].pkDrawing)
+        refinedStrokeCount = drawing.strokes.count
+        lasso = nil
+        selection = nil
+    }
+
+    private var visibleIndex: Int {
+        visiblePage.flatMap { id in note.pages.firstIndex { $0.id == id } } ?? pageIndex
     }
 
     private var pageBar: some View {
         HStack(spacing: 4) {
-            iconButton("chevron.left", "Previous page", tint: nil, size: 28) { goToPage(pageIndex - 1) }
-                .disabled(pageIndex == 0)
-            Text("\(pageIndex + 1) / \(note.pages.count)")
+            iconButton("chevron.up", "Previous page", tint: nil, size: 28) { goToPage(visibleIndex - 1) }
+                .disabled(visibleIndex == 0)
+            Text("\(visibleIndex + 1) / \(note.pages.count)")
                 .font(Theme.body(12, 700)).monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
                 .frame(minWidth: 38)
-            iconButton("chevron.right", "Next page", tint: nil, size: 28) { goToPage(pageIndex + 1) }
-                .disabled(pageIndex >= note.pages.count - 1)
+            iconButton("chevron.down", "Next page", tint: nil, size: 28) { goToPage(visibleIndex + 1) }
+                .disabled(visibleIndex >= note.pages.count - 1)
             iconButton("plus", "Add page", tint: nil, size: 28, action: addPage)
         }
         .padding(.horizontal, 6).padding(.vertical, 3)
@@ -473,19 +618,13 @@ struct NoteEditorView: View {
 
     private var toolbar: some View {
         VStack(spacing: 8) {
-            HStack(spacing: isPad ? 4 : 2) {
-                ForEach([ScribbleTool.pen, .marker, .eraser], id: \.self) { t in
-                    toolButton(t.symbol, t.label, active: mode == .draw && tools.tool == t) { selectInk(t) }
-                        .popover(item: Binding(get: { widthPopover == t ? t : nil }, set: { widthPopover = $0 })) { tool in
-                            WidthPicker(tool: tool, state: tools).presentationCompactAdaptation(.popover)
-                        }
-                }
-                divider
-                toolButton("square.on.circle", "Shapes", active: mode == .shapes) { setMode(.shapes) }
-                toolButton("arrow.triangle.branch", "Connectors", active: mode == .connect) { setMode(.connect) }
-                Spacer(minLength: 4)
-                toolButton("arrow.uturn.backward", "Undo ink", active: false) { undoToken += 1 }
-                    .disabled(drawing.strokes.isEmpty)
+            if isPad {
+                toolRow
+            } else {
+                // Eleven tools don't fit a small iPhone: the row scrolls sideways there.
+                ScrollView(.horizontal) { toolRow }
+                    .scrollIndicators(.hidden)
+                    .scrollBounceBehavior(.basedOnSize)
             }
             secondaryRow
                 .frame(minHeight: 36)
@@ -494,7 +633,63 @@ struct NoteEditorView: View {
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.surface2))
     }
 
+    private var toolRow: some View {
+        HStack(spacing: isPad ? 4 : 2) {
+            // Drawing off: fingers scroll through the pages (and pinch to zoom on iPhone).
+            toolButton(drawingEnabled ? "pencil.tip" : "hand.draw",
+                       drawingEnabled ? "Drawing on" : "Drawing off: drag to scroll pages",
+                       active: drawingEnabled) {
+                withAnimation(.snappy) { drawingEnabled.toggle() }
+            }
+            divider
+            ForEach([ScribbleTool.pen, .marker, .eraser], id: \.self) { t in
+                toolButton(t.symbol, t.label, active: drawingEnabled && mode == .draw && tools.tool == t) { selectInk(t) }
+                    .popover(item: Binding(get: { widthPopover == t ? t : nil }, set: { widthPopover = $0 })) { tool in
+                        WidthPicker(tool: tool, state: tools).presentationCompactAdaptation(.popover)
+                    }
+            }
+            divider
+            toolButton("square.on.circle", "Shapes", active: drawingEnabled && mode == .shapes) { setMode(.shapes) }
+            toolButton("arrow.triangle.branch", "Connectors", active: drawingEnabled && mode == .connect) { setMode(.connect) }
+            // With a selection, tapping the lasso again offers an Inbox task from its writing.
+            toolButton("lasso", lasso != nil ? "Add selection to Inbox" : "Lasso select",
+                       active: drawingEnabled && mode == .lasso) {
+                if drawingEnabled, mode == .lasso, lasso != nil {
+                    Task { await prepareLassoTask() }
+                } else {
+                    setMode(.lasso)
+                }
+            }
+            Spacer(minLength: 0)
+            toolButton("line.3.horizontal", "Line spacing", active: showLineSpacing) { showLineSpacing = true }
+                .popover(isPresented: $showLineSpacing) {
+                    LineSpacingPicker().presentationCompactAdaptation(.popover)
+                }
+            if refineEnabled {
+                toolButton("wand.and.stars", autoRefine ? "Refine handwriting: on" : "Refine handwriting: off",
+                           active: autoRefine, action: toggleAutoRefine)
+            }
+            toolButton("arrow.uturn.backward", "Undo", active: false, action: undo)
+                .disabled(undoStack.isEmpty)
+        }
+    }
+
     @ViewBuilder private var secondaryRow: some View {
+        if !drawingEnabled {
+            HStack {
+                Image(systemName: "hand.draw").foregroundStyle(Theme.violetSoft)
+                Text(isPad ? "Drag to scroll through pages. Tap a tool to draw."
+                           : "Drag to scroll pages, pinch to zoom. Tap a tool to draw.")
+                    .font(Theme.body(12, 600)).foregroundStyle(Theme.textSecondary)
+                Spacer()
+            }
+            .padding(.horizontal, 6)
+        } else {
+            modeRow
+        }
+    }
+
+    @ViewBuilder private var modeRow: some View {
         switch mode {
         case .draw:
             colorRow { ink in tools.ink = ink }
@@ -508,6 +703,43 @@ struct NoteEditorView: View {
             .padding(.horizontal, 6)
         case .shapes:
             if let selection { inspector(for: selection) } else { shapePalette }
+        case .lasso:
+            if lasso != nil {
+                HStack(spacing: 6) {
+                    colorRow(compact: true) { ink in recolorLasso(ink) }
+                    Button(action: highlightLasso) {
+                        Image(systemName: "highlighter")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(tools.markerInk.swatch)
+                            .frame(width: 30, height: 30)
+                            .background(Circle().fill(Theme.surface1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Highlight selection")
+                    Button { Task { await prepareLassoTask() } } label: {
+                        Image(systemName: "tray.and.arrow.down")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Theme.violetSoft)
+                            .frame(width: 30, height: 30)
+                            .background(Circle().fill(Theme.surface1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Add selection to Inbox")
+                    deleteButton(deleteLasso)
+                    Button("Done") { withAnimation(.snappy) { lasso = nil } }
+                        .font(Theme.body(13, 700))
+                        .foregroundStyle(Theme.violetSoft)
+                }
+            } else {
+                HStack {
+                    Image(systemName: "lasso").foregroundStyle(Theme.violetSoft)
+                    Text("Draw a loop around ink or text to move, recolor or highlight it. Tap the lasso again to add the writing to Inbox.")
+                        .font(Theme.body(12, 600)).foregroundStyle(Theme.textSecondary)
+                        .lineLimit(2)
+                    Spacer()
+                }
+                .padding(.horizontal, 6)
+            }
         }
     }
 
@@ -620,7 +852,7 @@ struct NoteEditorView: View {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(active ? .white : Theme.textSecondary)
-                .frame(width: isPad ? 36 : 32, height: isPad ? 36 : 32)
+                .frame(width: isPad ? 36 : 30, height: isPad ? 36 : 30)
                 .background(Circle().fill(active ? Theme.violet : .clear))
         }
         .buttonStyle(.plain)
@@ -665,7 +897,9 @@ struct NoteEditorView: View {
     // MARK: Actions
 
     private func selectInk(_ t: ScribbleTool) {
-        if mode == .draw, tools.tool == t, t != .eraser {
+        if !drawingEnabled {
+            withAnimation(.snappy) { drawingEnabled = true }
+        } else if mode == .draw, tools.tool == t, t != .eraser {
             widthPopover = t
             return
         }
@@ -676,8 +910,10 @@ struct NoteEditorView: View {
 
     private func setMode(_ m: BoardMode) {
         withAnimation(.snappy) {
+            drawingEnabled = true
             mode = m
             if m != .shapes { selection = nil }
+            if m != .lasso { lasso = nil }
         }
     }
 
@@ -706,20 +942,22 @@ struct NoteEditorView: View {
 
     private func deletePage() {
         guard note.pages.count > 1 else { return }
+        let removed = note.pages[pageIndex].id
+        undoStack.removeAll { $0.page == removed }
         note.pages.remove(at: pageIndex)
         pageIndex = min(pageIndex, note.pages.count - 1)
-        drawing = note.pages[pageIndex].pkDrawing
-        refineUndo = nil
+        setDrawing(note.pages[pageIndex].pkDrawing)
+        refinedStrokeCount = drawing.strokes.count
+        lasso = nil
         selection = nil
+        visiblePage = note.pages[pageIndex].id
     }
 
+    /// Scrolls to a page and makes it the one being edited.
     private func goToPage(_ index: Int) {
         guard note.pages.indices.contains(index) else { return }
-        commitDrawing()
-        pageIndex = index
-        drawing = note.pages[index].pkDrawing
-        selection = nil
-        refineUndo = nil
+        activate(index)
+        withAnimation(.snappy) { visiblePage = note.pages[index].id }
     }
 
     private func commitDrawing() {
@@ -732,7 +970,10 @@ struct NoteEditorView: View {
     private func load() {
         guard !loaded else { return }
         note = notes.note(id: noteID) ?? Note(id: noteID)
-        drawing = note.pages.first?.pkDrawing ?? PKDrawing()
+        setDrawing(note.pages.first?.pkDrawing ?? PKDrawing())
+        visiblePage = note.pages.first?.id
+        // Ink already on the page stays handwriting; auto-refine only turns new writing into text.
+        refinedStrokeCount = drawing.strokes.count
         let hasCanvas = note.pages.contains { !$0.isEmpty }
         let hasText = !note.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         typing = hasCanvas ? false : hasText ? true : keyboardByDefault
@@ -747,6 +988,7 @@ struct NoteEditorView: View {
                                       "Pick up groceries", "Send the invoice", "Plan the offsite agenda"],
                                      origin: CGPoint(x: 40, y: 30), size: 30, spacing: 44)
             note.pages[0].pkDrawing = drawing
+            lastDrawing = drawing
             Task {
                 try? await Task.sleep(for: .seconds(3))
                 await refine()
@@ -802,26 +1044,58 @@ struct NoteEditorView: View {
         }
     }
 
+    /// Wand in the canvas toolbar: while on, writing turns into neat text after a short pause.
+    private func toggleAutoRefine() {
+        autoRefine.toggle()
+        refinedStrokeCount = drawing.strokes.count
+        showNotice(autoRefine ? "Refine on: handwriting becomes text when you pause." : "Refine off")
+    }
+
+    private func autoRefineAfterPause() async {
+        guard autoRefine, refineEnabled, !typing, working == nil else { return }
+        if drawing.strokes.count < refinedStrokeCount { refinedStrokeCount = drawing.strokes.count }
+        let fresh = drawing.strokes.dropFirst(refinedStrokeCount)
+        guard fresh.contains(where: { $0.ink.inkType != .marker }) else { return }
+        // Long enough that a word in progress isn't cut off mid-line.
+        try? await Task.sleep(for: .milliseconds(1500))
+        guard !Task.isCancelled, autoRefine, !typing, mode == .draw else { return }
+        await refine(from: refinedStrokeCount, auto: true)
+    }
+
     /// Replaces each handwritten line on this page with neat text in the same place and color.
-    /// Ink that is not part of a recognised line (drawings, arrows, scribbles) stays as it is.
-    private func refine() async {
+    /// Ink that is not part of a recognised line (drawings, arrows, scribbles) and highlighter
+    /// strokes stay as they are. `from` skips the strokes before it (auto-refine reads only new
+    /// writing); `auto` stays quiet when nothing could be read.
+    private func refine(from first: Int = 0, auto: Bool = false) async {
         commitDrawing()
         working = "Refining"
         defer { working = nil }
-        let before = note.pages[pageIndex]
-        let boxes = await HandwritingRecognizer.recognizeLineBoxes(drawing)
+        let page = pageIndex
+        let source = drawing
+        let first = min(first, source.strokes.count)
+        // Indices of the pen strokes to read; everything else is kept as ink.
+        let candidates = source.strokes.indices.filter { $0 >= first && source.strokes[$0].ink.inkType != .marker }
+        let boxes = await HandwritingRecognizer.recognizeLineBoxes(PKDrawing(strokes: candidates.map { source.strokes[$0] }))
             .filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+        // The page changed while reading (another page, or ink erased): leave it alone.
+        guard page == pageIndex, drawing.strokes.count >= source.strokes.count else { return }
+        // Strokes written while reading are kept as they are (auto-refine picks them up next).
+        let writtenSince = Array(drawing.strokes.dropFirst(source.strokes.count))
+        if auto { refinedStrokeCount = drawing.strokes.count }
         guard !boxes.isEmpty else {
-            showNotice(drawing.strokes.isEmpty ? "Write something on this page first."
-                       : "Couldn’t read handwriting on this page. Try writing a little larger.")
+            if !auto {
+                showNotice(candidates.isEmpty ? "Write something on this page first."
+                           : "Couldn’t read handwriting on this page. Try writing a little larger.")
+            }
             return
         }
 
         // Each stroke goes to the line it overlaps most (its dots, crossbars and tails often
         // fall outside the reader's box). Strokes clear of every line stay as ink.
         var perLine = Array(repeating: [PKStroke](), count: boxes.count)
-        var remaining: [PKStroke] = []
-        for stroke in drawing.strokes {
+        var converted = Set<Int>()
+        for index in candidates {
+            let stroke = source.strokes[index]
             let b = stroke.renderBounds
             var best: (index: Int, score: CGFloat)?
             for (i, box) in boxes.enumerated() {
@@ -834,17 +1108,16 @@ struct NoteEditorView: View {
             // Strokes much bigger than the line (a box drawn around it, an arrow) are not text.
             if let best, b.height < boxes[best.index].rect.height * 2.2 {
                 perLine[best.index].append(stroke)
-            } else {
-                remaining.append(stroke)
+                converted.insert(index)
             }
         }
+        let remaining = source.strokes.indices.filter { !converted.contains($0) }.map { source.strokes[$0] }
 
-        // Similar-sized lines get one size, so the page reads evenly.
-        let sizes = boxes.map { min(64, max(14, $0.rect.height * 0.72)) }
-        let typical = sizes.sorted()[sizes.count / 2]
+        let sizes = Self.consistentSizes(boxes.map { min(64, max(14, $0.rect.height * 0.72)) },
+                                         existing: note.pages[page].texts.map(\.fontSize))
         var texts: [BoardText] = []
         for (i, box) in boxes.enumerated() where !perLine[i].isEmpty {
-            let size = abs(sizes[i] - typical) < typical * 0.3 ? typical : sizes[i]
+            let size = sizes[i]
             let ink = perLine[i].max { $0.renderBounds.width < $1.renderBounds.width }?.ink.color ?? .label
             let inkBounds = perLine[i].reduce(CGRect.null) { $0.union($1.renderBounds) }
             texts.append(BoardText(text: box.text,
@@ -853,17 +1126,37 @@ struct NoteEditorView: View {
                                    ink: Self.nearestInk(to: ink).rawValue))
         }
         guard !texts.isEmpty else {
-            showNotice("Couldn’t match the handwriting on this page. Nothing was changed.")
+            if !auto { showNotice("Couldn’t match the handwriting on this page. Nothing was changed.") }
             return
         }
-        var refined = PKDrawing()
-        refined.strokes = remaining
-        withAnimation(.snappy) {
-            drawing = refined
-            note.pages[pageIndex].pkDrawing = refined
-            note.pages[pageIndex].texts += texts
-            refineUndo = (pageIndex, before)
+        let refined = PKDrawing(strokes: remaining + writtenSince)
+        push(.refine(ink: drawing, texts: Set(texts.map(\.id))))
+        lasso = nil
+        setDrawing(refined)
+        note.pages[page].pkDrawing = refined
+        refinedStrokeCount = refined.strokes.count
+        withAnimation(.easeOut(duration: 0.25)) {
+            note.pages[page].texts += texts
         }
+    }
+
+    /// Writing sizes within 5 pt of each other, or of text already on the page, share one size,
+    /// so lines refined at different times still read evenly.
+    static func consistentSizes(_ sizes: [CGFloat], existing: [CGFloat], tolerance: CGFloat = 5) -> [CGFloat] {
+        guard !sizes.isEmpty else { return [] }
+        var anchors = existing
+        let median = sizes.sorted()[sizes.count / 2]
+        var result = sizes
+        // Lines closest to the typical size go first, so a group settles on its middle size.
+        for i in sizes.indices.sorted(by: { abs(sizes[$0] - median) < abs(sizes[$1] - median) }) {
+            if let nearest = anchors.min(by: { abs($0 - sizes[i]) < abs($1 - sizes[i]) }),
+               abs(nearest - sizes[i]) <= tolerance {
+                result[i] = nearest
+            } else {
+                anchors.append(sizes[i])
+            }
+        }
+        return result
     }
 
     private func showNotice(_ text: String) {
@@ -874,13 +1167,255 @@ struct NoteEditorView: View {
         }
     }
 
-    private func undoRefine() {
-        guard let undo = refineUndo, note.pages.indices.contains(undo.page) else { return }
-        withAnimation(.snappy) {
-            note.pages[undo.page] = undo.before
-            if undo.page == pageIndex { drawing = undo.before.pkDrawing }
-            refineUndo = nil
+    // MARK: Undo
+
+    private enum EditorUndo {
+        /// The ink before a stroke was written or erased.
+        case ink(PKDrawing)
+        /// The handwriting before a refine, and the text it became.
+        case refine(ink: PKDrawing, texts: Set<UUID>)
+        /// The page before a lasso edit or Clear Page.
+        case layer(ink: PKDrawing, shapes: [BoardShape], texts: [BoardText], connectors: [BoardConnector])
+    }
+
+    /// A step and the page it happened on (pages scroll together, so undo can cross pages).
+    private struct UndoEntry {
+        var page: UUID
+        var step: EditorUndo
+    }
+
+    private func push(_ step: EditorUndo) {
+        guard note.pages.indices.contains(pageIndex) else { return }
+        undoStack.append(UndoEntry(page: note.pages[pageIndex].id, step: step))
+        if undoStack.count > 80 { undoStack.removeFirst(undoStack.count - 80) }
+    }
+
+    private func pushLayerUndo() {
+        let page = note.pages[pageIndex]
+        push(.layer(ink: drawing, shapes: page.shapes, texts: page.texts, connectors: page.connectors))
+    }
+
+    /// Sets the page's ink from the editor (not from the pen), so it isn't recorded as a stroke.
+    private func setDrawing(_ d: PKDrawing) {
+        drawing = d
+        lastDrawing = d
+    }
+
+    /// The pen or eraser changed the ink.
+    private func inkChanged() {
+        if drawing != lastDrawing {
+            // An eraser stroke that also rubbed out text already saved the page (ink included)
+            // for undo, so the two come back with one Undo.
+            let erasedWithText = mergeEraseInk && drawing.strokes.count <= lastDrawing.strokes.count
+            mergeEraseInk = false
+            if !erasedWithText { push(.ink(lastDrawing)) }
+            lastDrawing = drawing
+            lasso = nil
         }
+        inkVersion += 1
+    }
+
+    /// Steps back once: a stroke, a refine (the handwriting comes back) or a lasso edit.
+    private func undo() {
+        guard let entry = undoStack.popLast(),
+              let index = note.pages.firstIndex(where: { $0.id == entry.page }) else { return }
+        if index != pageIndex {
+            activate(index)
+            withAnimation(.snappy) { visiblePage = entry.page }
+        }
+        let step = entry.step
+        lasso = nil
+        selection = nil
+        switch step {
+        case .ink(let ink):
+            setDrawing(ink)
+            refinedStrokeCount = min(refinedStrokeCount, drawing.strokes.count)
+        case .refine(let ink, let texts):
+            setDrawing(ink)
+            withAnimation(.easeOut(duration: 0.2)) {
+                note.pages[pageIndex].texts.removeAll { texts.contains($0.id) }
+            }
+            // The restored handwriting is not refined again by itself.
+            refinedStrokeCount = drawing.strokes.count
+        case .layer(let ink, let shapes, let texts, let connectors):
+            setDrawing(ink)
+            note.pages[pageIndex].shapes = shapes
+            note.pages[pageIndex].texts = texts
+            note.pages[pageIndex].connectors = connectors
+            refinedStrokeCount = min(refinedStrokeCount, drawing.strokes.count)
+        }
+        commitDrawing()
+    }
+
+    // MARK: Eraser on text
+
+    /// The eraser rubs out refined (typed-looking) text it touches, not just ink.
+    private func eraserTouched(_ point: CGPoint?) {
+        guard let point else {
+            eraseSession = false
+            erasePushed = false
+            return
+        }
+        if !eraseSession {
+            eraseSession = true
+            erasePushed = false
+            mergeEraseInk = false
+        }
+        guard note.pages.indices.contains(pageIndex) else { return }
+        let radius = max(6, tools.width(for: .pen))
+        let hits = Set(note.pages[pageIndex].texts
+            .filter { BoardGeometry.frame(of: $0).insetBy(dx: -radius, dy: -radius / 2).contains(point) }
+            .map(\.id))
+        guard !hits.isEmpty else { return }
+        if !erasePushed {
+            pushLayerUndo()
+            erasePushed = true
+            mergeEraseInk = true
+        }
+        withAnimation(.easeOut(duration: 0.15)) {
+            note.pages[pageIndex].texts.removeAll { hits.contains($0.id) }
+        }
+        if case .text(let id) = selection, hits.contains(id) { selection = nil }
+    }
+
+    // MARK: Lasso
+
+    private func moveLasso(_ d: CGSize) {
+        guard var sel = lasso else { return }
+        pushLayerUndo()
+        var ink = drawing
+        let shift = CGAffineTransform(translationX: d.width, y: d.height)
+        for i in sel.strokes where ink.strokes.indices.contains(i) {
+            ink.strokes[i].transform = ink.strokes[i].transform.concatenating(shift)
+        }
+        setDrawing(ink)
+        for i in note.pages[pageIndex].texts.indices where sel.texts.contains(note.pages[pageIndex].texts[i].id) {
+            note.pages[pageIndex].texts[i].origin.x += d.width
+            note.pages[pageIndex].texts[i].origin.y += d.height
+        }
+        for i in note.pages[pageIndex].shapes.indices where sel.shapes.contains(note.pages[pageIndex].shapes[i].id) {
+            note.pages[pageIndex].shapes[i].center.x += d.width
+            note.pages[pageIndex].shapes[i].center.y += d.height
+        }
+        sel.outline = sel.outline.map { CGPoint(x: $0.x + d.width, y: $0.y + d.height) }
+        lasso = sel
+        commitDrawing()
+    }
+
+    /// Reads the selected handwriting (plus refined text and shape labels in the loop), top to
+    /// bottom, and offers it as the title of a new Inbox task.
+    private func prepareLassoTask() async {
+        guard let sel = lasso, note.pages.indices.contains(pageIndex) else { return }
+        working = "Reading"
+        defer { working = nil }
+        let ink = sel.strokes.filter { drawing.strokes.indices.contains($0) }
+            .map { drawing.strokes[$0] }
+            .filter { $0.ink.inkType != .marker }
+        var lines: [(y: CGFloat, text: String)] = []
+        if !ink.isEmpty {
+            lines += await HandwritingRecognizer.recognizeLineBoxes(PKDrawing(strokes: ink)).map { ($0.rect.minY, $0.text) }
+        }
+        let page = note.pages[pageIndex]
+        lines += page.texts.filter { sel.texts.contains($0.id) }.map { ($0.origin.y, $0.text) }
+        lines += page.shapes.filter { sel.shapes.contains($0.id) && !$0.label.isEmpty }.map { ($0.frame.minY, $0.label) }
+        let title = lines.sorted { $0.y < $1.y }.map(\.text)
+            .joined(separator: " ")
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else {
+            showNotice("Couldn’t read any writing in the selection.")
+            return
+        }
+        lassoTaskTitle = title
+        showLassoTask = true
+    }
+
+    private func addLassoTask() {
+        let title = lassoTaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return }
+        taskStore.quickAdd(title: title)
+        showNotice("Added to Inbox: \(title)")
+    }
+
+    private func recolorLasso(_ color: ScribbleInk) {
+        guard let sel = lasso else { return }
+        pushLayerUndo()
+        var ink = drawing
+        for i in sel.strokes where ink.strokes.indices.contains(i) {
+            let old = ink.strokes[i].ink
+            ink.strokes[i].ink = PKInk(old.inkType, color: color.uiColor.withAlphaComponent(old.color.cgColor.alpha))
+        }
+        setDrawing(ink)
+        for i in note.pages[pageIndex].texts.indices where sel.texts.contains(note.pages[pageIndex].texts[i].id) {
+            note.pages[pageIndex].texts[i].ink = color.rawValue
+        }
+        for i in note.pages[pageIndex].shapes.indices where sel.shapes.contains(note.pages[pageIndex].shapes[i].id) {
+            note.pages[pageIndex].shapes[i].ink = color.rawValue
+        }
+        commitDrawing()
+    }
+
+    /// Lays a highlighter band (the highlighter's color and opacity) behind each selected line.
+    private func highlightLasso() {
+        guard var sel = lasso else { return }
+        var bands = note.pages[pageIndex].texts.filter { sel.texts.contains($0.id) }.map { BoardGeometry.frame(of: $0) }
+        let inkBounds = sel.strokes.filter { drawing.strokes.indices.contains($0) }
+            .map { drawing.strokes[$0] }
+            .filter { $0.ink.inkType != .marker }
+            .map(\.renderBounds)
+        bands += Self.lines(inkBounds)
+        guard !bands.isEmpty else { return }
+        pushLayerUndo()
+        let color = tools.markerInk.uiColor.withAlphaComponent(min(max(tools.markerOpacity, 0.05), 1))
+        var ink = drawing
+        for band in bands {
+            sel.strokes.append(ink.strokes.count)
+            ink.strokes.append(Self.highlightStroke(across: band, color: color))
+        }
+        setDrawing(ink)
+        lasso = sel
+        commitDrawing()
+    }
+
+    private func deleteLasso() {
+        guard let sel = lasso else { return }
+        pushLayerUndo()
+        let drop = Set(sel.strokes)
+        setDrawing(PKDrawing(strokes: drawing.strokes.indices.filter { !drop.contains($0) }.map { drawing.strokes[$0] }))
+        refinedStrokeCount = min(refinedStrokeCount, drawing.strokes.count)
+        note.pages[pageIndex].texts.removeAll { sel.texts.contains($0.id) }
+        note.pages[pageIndex].shapes.removeAll { sel.shapes.contains($0.id) }
+        note.pages[pageIndex].connectors.removeAll { sel.shapes.contains($0.from) || sel.shapes.contains($0.to) }
+        lasso = nil
+        commitDrawing()
+    }
+
+    /// Groups stroke boxes into written lines (boxes that overlap vertically by half).
+    private static func lines(_ boxes: [CGRect]) -> [CGRect] {
+        var lines: [CGRect] = []
+        for b in boxes.sorted(by: { $0.midY < $1.midY }) {
+            if let i = lines.firstIndex(where: { l in
+                min(l.maxY, b.maxY) - max(l.minY, b.minY) >= 0.5 * min(l.height, b.height)
+            }) {
+                lines[i] = lines[i].union(b)
+            } else {
+                lines.append(b)
+            }
+        }
+        return lines
+    }
+
+    private static func highlightStroke(across r: CGRect, color: UIColor) -> PKStroke {
+        let h = max(10, r.height * 0.9)
+        let start = r.minX - 4, width = r.width + 8
+        let n = max(2, Int(width / 4))
+        let points = (0...n).map { k in
+            PKStrokePoint(location: CGPoint(x: start + width * CGFloat(k) / CGFloat(n), y: r.midY),
+                          timeOffset: Double(k) * 0.004, size: CGSize(width: h, height: h),
+                          opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2)
+        }
+        return PKStroke(ink: PKInk(.marker, color: color),
+                        path: PKStrokePath(controlPoints: points, creationDate: .now))
     }
 
     private static func nearestInk(to color: UIColor) -> ScribbleInk {

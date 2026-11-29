@@ -38,11 +38,12 @@ struct TimelineApp: App {
     }
 }
 
-/// Handles the actions on a task reminder (Open / Remind in 1 hour / Remind me tomorrow).
+/// Handles the actions on a task reminder (Mark as Completed / Open / Remind in 1 hour / Remind me tomorrow).
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         TaskReminders.registerCategories()
+        ReminderSound.installSharedCopies()
         UNUserNotificationCenter.current().delegate = self
         return true
     }
@@ -62,6 +63,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
               let dayKey = info[TaskReminders.dayKeyKey] as? String else { return }
 
         switch response.actionIdentifier {
+        case TaskReminders.completeAction:
+            await TaskReminders.complete(taskID: taskID, dayKey: dayKey)
         case TaskReminders.snoozeHourAction:
             await TaskReminders.snooze(taskID: taskID, dayKey: dayKey, by: .oneHour)
         case TaskReminders.snoozeTomorrowAction:

@@ -15,6 +15,8 @@ struct CalendarScanView: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var meetings: [ScannedMeeting] = []
     @State private var scanned = false
+    /// Meetings that match one already on the timeline (same start, similar title).
+    @State private var alreadyScheduled: Set<UUID> = []
 
     var body: some View {
         NavigationStack {
@@ -119,6 +121,7 @@ struct CalendarScanView: View {
             DatePicker("Day", selection: $day, displayedComponents: .date)
                 .font(Theme.body(15, 650))
                 .tint(Theme.violet)
+                .onChange(of: day) { markAlreadyScheduled() }
             Text("\(meetings.filter(\.include).count) of \(meetings.count) meetings selected")
                 .font(Theme.body(12, 700)).foregroundStyle(Theme.textSecondary)
             ForEach($meetings) { $m in
@@ -128,6 +131,11 @@ struct CalendarScanView: View {
                         TextField("Title", text: $m.title, axis: .vertical)
                             .font(Theme.body(15, 650))
                             .foregroundStyle(Theme.textPrimary)
+                    }
+                    if alreadyScheduled.contains(m.id) {
+                        Label("Already on your timeline", systemImage: "checkmark.circle")
+                            .font(Theme.body(12, 700))
+                            .foregroundStyle(Theme.textSecondary)
                     }
                     HStack {
                         DatePicker("Start", selection: $m.start, displayedComponents: .hourAndMinute)
@@ -166,7 +174,28 @@ struct CalendarScanView: View {
         }.value
         if let d = result.day { day = d }
         meetings = result.meetings
+        markAlreadyScheduled()
         scanned = true
+    }
+
+    /// Meetings already on the timeline at the same time with a ≥75% similar title start
+    /// unselected (they can still be switched on).
+    private func markAlreadyScheduled() {
+        let cal = Calendar.current
+        let existing = store.occurrences(on: day)
+        var found = Set<UUID>()
+        for i in meetings.indices {
+            let t = cal.dateComponents([.hour, .minute], from: meetings[i].start)
+            guard let start = cal.date(bySettingHour: t.hour ?? 9, minute: t.minute ?? 0, second: 0, of: day) else { continue }
+            let match = existing.contains { o in
+                abs(o.start.timeIntervalSince(start)) < 60
+                    && TitleSimilarity.score(o.task.title, meetings[i].title) >= 0.75
+            }
+            if match { found.insert(meetings[i].id) }
+            // Re-evaluated when the day changes: matches go off, former matches come back on.
+            if match != alreadyScheduled.contains(meetings[i].id) || !scanned { meetings[i].include = !match }
+        }
+        alreadyScheduled = found
     }
 
     private func add() {
@@ -180,6 +209,39 @@ struct CalendarScanView: View {
                                   durationMinutes: m.duration))
         }
         dismiss()
+    }
+}
+
+/// How alike two meeting titles are, 0...1: the better of character-level similarity
+/// (edit distance) and word overlap, ignoring case and punctuation.
+nonisolated enum TitleSimilarity {
+    static func score(_ a: String, _ b: String) -> Double {
+        let x = normalize(a), y = normalize(b)
+        guard !x.isEmpty, !y.isEmpty else { return 0 }
+        if x == y { return 1 }
+        let chars = 1 - Double(distance(Array(x), Array(y))) / Double(max(x.count, y.count))
+        let wx = Set(x.split(separator: " ")), wy = Set(y.split(separator: " "))
+        let words = Double(wx.intersection(wy).count) / Double(max(wx.count, wy.count))
+        return max(chars, words)
+    }
+
+    private static func normalize(_ s: String) -> String {
+        s.lowercased()
+            .map { $0.isLetter || $0.isNumber ? $0 : " " }
+            .reduce(into: "") { $0.append($1) }
+            .split(separator: " ").joined(separator: " ")
+    }
+
+    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
+        var prev = Array(0...b.count)
+        for i in 1...a.count {
+            var row = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count {
+                row[j] = min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            }
+            prev = row
+        }
+        return prev[b.count]
     }
 }
 

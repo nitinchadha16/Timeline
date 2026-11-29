@@ -4,7 +4,7 @@ import Vision
 
 // MARK: - Tools
 
-enum ScribbleTool: Hashable {
+enum ScribbleTool: String, Hashable {
     case pen, marker, eraser
 
     var symbol: String {
@@ -55,12 +55,52 @@ enum ScribbleInk: Int, CaseIterable, Identifiable {
 }
 
 /// Tool, color and stroke widths, shared by the inline pad and its maximized copy.
+/// Everything is remembered between launches (UserDefaults): the tool last used, the pen's and
+/// the highlighter's own color and width, and the highlighter's opacity.
 @Observable final class ScribbleToolState {
-    var tool: ScribbleTool = .pen
-    var lastInkTool: ScribbleTool = .pen
-    var ink: ScribbleInk = .ink
-    var penWidth: CGFloat = 4
-    var markerWidth: CGFloat = 14
+    private static let store = UserDefaults.standard
+
+    var tool: ScribbleTool = ScribbleTool(rawValue: store.string(forKey: "scribbleTool") ?? "") ?? .pen {
+        didSet { Self.store.set(tool.rawValue, forKey: "scribbleTool") }
+    }
+    /// The pen or highlighter to go back to after the eraser.
+    var lastInkTool: ScribbleTool = ScribbleTool(rawValue: store.string(forKey: "scribbleLastInkTool") ?? "") ?? .pen {
+        didSet { Self.store.set(lastInkTool.rawValue, forKey: "scribbleLastInkTool") }
+    }
+    var penInk: ScribbleInk = ScribbleInk(rawValue: UserDefaults.standard.object(forKey: "penInk") as? Int ?? -1) ?? .ink {
+        didSet { UserDefaults.standard.set(penInk.rawValue, forKey: "penInk") }
+    }
+    var markerInk: ScribbleInk = ScribbleInk(rawValue: UserDefaults.standard.object(forKey: "markerInk") as? Int ?? -1) ?? .amber {
+        didSet { UserDefaults.standard.set(markerInk.rawValue, forKey: "markerInk") }
+    }
+    /// 0.1...1, applied on top of PencilKit's own highlighter transparency.
+    var markerOpacity: CGFloat = (UserDefaults.standard.object(forKey: "markerOpacity") as? Double).map { CGFloat($0) } ?? 1 {
+        didSet { UserDefaults.standard.set(markerOpacity, forKey: "markerOpacity") }
+    }
+    var penWidth: CGFloat = ScribbleToolState.storedWidth("penWidth", default: 4, in: ScribbleTool.pen.widthRange) {
+        didSet { Self.store.set(Double(penWidth), forKey: "penWidth") }
+    }
+    var markerWidth: CGFloat = ScribbleToolState.storedWidth("markerWidth", default: 14, in: ScribbleTool.marker.widthRange) {
+        didSet { Self.store.set(Double(markerWidth), forKey: "markerWidth") }
+    }
+
+    private static func storedWidth(_ key: String, default value: CGFloat, in range: ClosedRange<CGFloat>) -> CGFloat {
+        guard let saved = store.object(forKey: key) as? Double else { return value }
+        return min(max(CGFloat(saved), range.lowerBound), range.upperBound)
+    }
+
+    /// The color of the current tool (the eraser shows the last pen or highlighter's color).
+    var ink: ScribbleInk {
+        get { inkTool == .marker ? markerInk : penInk }
+        set { if inkTool == .marker { markerInk = newValue } else { penInk = newValue } }
+    }
+
+    private var inkTool: ScribbleTool { tool == .eraser ? lastInkTool : tool }
+
+    func ink(for tool: ScribbleTool) -> ScribbleInk { tool == .marker ? markerInk : penInk }
+
+    /// Opacity strokes are drawn with: the highlighter's setting, or full for the pen.
+    func opacity(for tool: ScribbleTool) -> CGFloat { tool == .marker ? markerOpacity : 1 }
 
     func width(for tool: ScribbleTool) -> CGFloat { tool == .marker ? markerWidth : penWidth }
 
@@ -115,6 +155,7 @@ struct ScribblePad: View {
                 ScribbleCanvas(drawing: $drawing,
                                tool: state.tool, ink: state.ink,
                                width: state.width(for: state.tool),
+                               opacity: state.opacity(for: state.tool),
                                pencilOnly: pencilOnly && isPad,
                                clearToken: clearToken, undoToken: undoToken,
                                onChange: onChange,
@@ -240,12 +281,56 @@ struct WidthPicker: View {
                     .foregroundStyle(Theme.textPrimary)
             }
             Capsule()
-                .fill(state.ink.swatch.opacity(tool == .marker ? 0.45 : 1))
+                .fill(state.ink(for: tool).swatch.opacity(tool == .marker ? 0.45 * state.markerOpacity : 1))
                 .frame(width: 180, height: width.wrappedValue)
                 .frame(height: 44)
                 .frame(maxWidth: .infinity)
             Slider(value: width, in: tool.widthRange, step: 1)
                 .tint(Theme.violet)
+            if tool == .marker {
+                HStack {
+                    Text("Opacity").font(Theme.body(13, 750)).foregroundStyle(Theme.textSecondary)
+                    Spacer()
+                    Text("\(Int((state.markerOpacity * 100).rounded()))%").font(Theme.body(13, 700)).monospacedDigit()
+                        .foregroundStyle(Theme.textPrimary)
+                }
+                Slider(value: $state.markerOpacity, in: 0.1...1, step: 0.05)
+                    .tint(Theme.violet)
+            }
+        }
+        .padding(16)
+        .frame(width: 240)
+    }
+}
+
+/// Slider for the gap between the ruled lines, with a small live preview.
+struct LineSpacingPicker: View {
+    @AppStorage(SettingsKey.ruledLineSpacing) private var spacing = RuledLines.defaultSpacing
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Line spacing").font(Theme.body(13, 750)).foregroundStyle(Theme.textSecondary)
+                Spacer()
+                Text("\(Int(spacing)) pt").font(Theme.body(13, 700)).monospacedDigit()
+                    .foregroundStyle(Theme.textPrimary)
+            }
+            RuledLines()
+                .frame(height: 110)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.surface1))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            HStack(spacing: 10) {
+                Image(systemName: "minus").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.textSecondary)
+                Slider(value: $spacing, in: RuledLines.spacingRange, step: 2)
+                    .tint(Theme.violet)
+                    .accessibilityLabel("Line spacing")
+                Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.textSecondary)
+            }
+            Button("Reset") { withAnimation(.snappy) { spacing = RuledLines.defaultSpacing } }
+                .font(Theme.body(12, 700))
+                .foregroundStyle(Theme.violetSoft)
+                .disabled(spacing == RuledLines.defaultSpacing)
         }
         .padding(16)
         .frame(width: 240)
@@ -255,13 +340,19 @@ struct WidthPicker: View {
 enum ScribbleStatus: Equatable { case idle, recognizing, recognized, unreadable }
 
 struct RuledLines: View {
+    static let defaultSpacing: Double = 46
+    static let spacingRange: ClosedRange<Double> = 24...96
+
+    @AppStorage(SettingsKey.ruledLineSpacing) private var spacing = RuledLines.defaultSpacing
+
     var body: some View {
+        let gap = CGFloat(min(max(spacing, Self.spacingRange.lowerBound), Self.spacingRange.upperBound))
         Canvas { ctx, size in
-            var y: CGFloat = 46
+            var y = gap
             while y < size.height {
                 ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)),
                          with: .color(Theme.textTertiary.opacity(0.18)))
-                y += 46
+                y += gap
             }
         }
         .allowsHitTesting(false)
@@ -275,24 +366,30 @@ struct ScribbleCanvas: UIViewRepresentable {
     var tool: ScribbleTool
     var ink: ScribbleInk
     var width: CGFloat
+    var opacity: CGFloat = 1
     var pencilOnly: Bool
     var clearToken: Int
     var undoToken: Int
     var onChange: () -> Void
     var onPencilDoubleTap: () -> Void
+    /// Where the eraser touches the canvas (nil when it lifts), so layers above the ink
+    /// (refined text in notes) can be erased too.
+    var onEraserTouch: ((CGPoint?) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> PKCanvasView {
-        let canvas = PKCanvasView()
+        let canvas = InkCanvasView()
         canvas.backgroundColor = .clear
         canvas.isOpaque = false
         canvas.isScrollEnabled = false
         canvas.drawing = drawing
+        context.coordinator.lastSynced = drawing
         canvas.delegate = context.coordinator
         canvas.addInteraction(context.coordinator.pencilInteraction)
         canvas.addGestureRecognizer(InkTouchLock())
-        apply(to: canvas)
+        context.coordinator.installEraserCursor(on: canvas)
+        apply(to: canvas, context.coordinator)
         context.coordinator.clearToken = clearToken
         context.coordinator.undoToken = undoToken
         return canvas
@@ -301,32 +398,77 @@ struct ScribbleCanvas: UIViewRepresentable {
     func updateUIView(_ canvas: PKCanvasView, context: Context) {
         let c = context.coordinator
         c.parent = self
-        apply(to: canvas)
-        // Keeps the inline and maximized canvases in step when the other one drew.
-        if canvas.drawing != drawing { canvas.drawing = drawing }
-        if c.clearToken != clearToken {
-            c.clearToken = clearToken
-            canvas.drawing = PKDrawing()
+        c.inUpdate = true
+        defer { c.inUpdate = false }
+        apply(to: canvas, c)
+        let undo = c.undoToken != undoToken, clear = c.clearToken != clearToken
+        c.undoToken = undoToken
+        c.clearToken = clearToken
+        // Takes a drawing set from outside: a new page, a refined page, or the other (inline /
+        // maximized) canvas. Only when the binding really changed: comparing with the canvas
+        // instead would push a stale binding over a stroke that was just drawn and wipe it.
+        if drawing != c.lastSynced {
+            c.lastSynced = drawing
+            if canvas.drawing != drawing {
+                c.replaceDrawing(on: canvas, with: drawing)
+                // Undo history belongs to the drawing it was made on.
+                canvas.undoManager?.removeAllActions()
+            }
         }
-        if c.undoToken != undoToken {
-            c.undoToken = undoToken
-            canvas.undoManager?.undo()
+        guard undo || clear else { return }
+        if clear {
+            c.applyingBinding = true
+            canvas.drawing = PKDrawing()
+            c.applyingBinding = false
+            canvas.undoManager?.removeAllActions()
+        }
+        if undo { canvas.undoManager?.undo() }
+        // Changes made here happen while SwiftUI is updating the view, where writing the binding
+        // is dropped; without this the undone ink came back on the next update (e.g. a tool change).
+        let result = canvas.drawing
+        c.lastSynced = result
+        DispatchQueue.main.async {
+            c.parent.drawing = result
+            c.parent.onChange()
         }
     }
 
-    private func apply(to canvas: PKCanvasView) {
-        canvas.drawingPolicy = pencilOnly ? .pencilOnly : .anyInput
+    /// Sets the tool only when it changed. Setting it on every SwiftUI update ended the stroke
+    /// being drawn whenever an update landed mid-stroke (e.g. the title suggestion after the
+    /// previous stroke), and that stroke was then lost.
+    private func apply(to canvas: PKCanvasView, _ c: Coordinator) {
+        let policy: PKCanvasViewDrawingPolicy = pencilOnly ? .pencilOnly : .anyInput
+        if canvas.drawingPolicy != policy { canvas.drawingPolicy = policy }
+        let key = "\(tool)|\(ink.rawValue)|\(width)|\(tool == .marker ? opacity : 1)"
+        guard key != c.toolKey else { return }
+        c.toolKey = key
+        c.eraserActive = tool == .eraser
+        let color = ink.uiColor.withAlphaComponent(min(max(opacity, 0.05), 1))
         switch tool {
         case .pen: canvas.tool = PKInkingTool(.pen, color: ink.uiColor, width: width)
-        case .marker: canvas.tool = PKInkingTool(.marker, color: ink.uiColor, width: width)
+        case .marker: canvas.tool = PKInkingTool(.marker, color: color, width: width)
         case .eraser: canvas.tool = PKEraserTool(.vector)
         }
+    }
+
+    /// A canvas with its own undo history, so "Undo" never undoes typing in a text field (or
+    /// ink on another canvas) that shares the window's undo manager.
+    final class InkCanvasView: PKCanvasView {
+        private let ownUndoManager = UndoManager()
+        override var undoManager: UndoManager? { ownUndoManager }
     }
 
     final class Coordinator: NSObject, PKCanvasViewDelegate, UIPencilInteractionDelegate {
         var parent: ScribbleCanvas
         var clearToken = 0
         var undoToken = 0
+        /// Set while the canvas takes the binding's drawing, so that isn't echoed back as an edit.
+        var applyingBinding = false
+        /// The drawing the binding and the canvas last agreed on.
+        var lastSynced = PKDrawing()
+        var toolKey: String?
+        /// Inside updateUIView, where writing the binding is dropped.
+        var inUpdate = false
         lazy var pencilInteraction: UIPencilInteraction = {
             let i = UIPencilInteraction()
             i.delegate = self
@@ -335,8 +477,109 @@ struct ScribbleCanvas: UIViewRepresentable {
 
         init(_ parent: ScribbleCanvas) { self.parent = parent }
 
+        /// Swaps in a drawing set from outside (refine, undo, a lasso move, another page).
+        /// PencilKit blanks the canvas while it re-renders a new drawing, which flashed the whole
+        /// page; a snapshot of the old ink covers that and then fades into the new one.
+        func replaceDrawing(on canvas: PKCanvasView, with drawing: PKDrawing) {
+            applyingBinding = true
+            defer { applyingBinding = false }
+            let hasInk = !canvas.drawing.strokes.isEmpty || !drawing.strokes.isEmpty
+            guard hasInk, canvas.window != nil, canvas.bounds.width > 0,
+                  let cover = canvas.snapshotView(afterScreenUpdates: false) else {
+                canvas.drawing = drawing
+                return
+            }
+            cover.frame = canvas.bounds
+            cover.isUserInteractionEnabled = false
+            canvas.addSubview(cover)
+            canvas.drawing = drawing
+            UIView.animate(withDuration: 0.2, delay: 0.15, options: [.allowUserInteraction]) {
+                cover.alpha = 0
+            } completion: { _ in
+                cover.removeFromSuperview()
+            }
+        }
+
+        // MARK: Eraser cursor
+
+        /// A small eraser drawn where the pen or finger touches (or the Pencil hovers) while
+        /// the eraser is the tool, so it's clear what will be rubbed out.
+        private let eraserCursor: UIView = {
+            let size: CGFloat = 30
+            let ring = UIView(frame: CGRect(x: 0, y: 0, width: size, height: size))
+            ring.layer.cornerRadius = size / 2
+            ring.layer.borderWidth = 1.5
+            ring.layer.borderColor = UIColor.systemGray.cgColor
+            ring.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.85)
+            ring.layer.shadowColor = UIColor.black.cgColor
+            ring.layer.shadowOpacity = 0.2
+            ring.layer.shadowRadius = 3
+            ring.layer.shadowOffset = CGSize(width: 0, height: 1)
+            let icon = UIImageView(image: UIImage(systemName: "eraser.fill",
+                                                  withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)))
+            icon.tintColor = .secondaryLabel
+            icon.contentMode = .center
+            icon.frame = ring.bounds
+            ring.addSubview(icon)
+            ring.isUserInteractionEnabled = false
+            ring.isHidden = true
+            return ring
+        }()
+
+        var eraserActive = false {
+            didSet { if !eraserActive { eraserCursor.isHidden = true } }
+        }
+
+        func installEraserCursor(on canvas: PKCanvasView) {
+            canvas.addSubview(eraserCursor)
+            let tracker = TouchTracker { [weak self, weak canvas] point, type in
+                guard let self, let canvas else { return }
+                self.moveEraserCursor(to: point, in: canvas)
+                guard self.eraserActive else { return }
+                // In Pencil-only mode a finger scrolls; it doesn't erase.
+                if let point {
+                    if canvas.drawingPolicy == .pencilOnly, type != .pencil { return }
+                    self.parent.onEraserTouch?(point)
+                } else {
+                    self.parent.onEraserTouch?(nil)
+                }
+            }
+            canvas.addGestureRecognizer(tracker)
+            let hover = UIHoverGestureRecognizer(target: self, action: #selector(hovered(_:)))
+            canvas.addGestureRecognizer(hover)
+        }
+
+        @objc private func hovered(_ g: UIHoverGestureRecognizer) {
+            guard let canvas = g.view as? PKCanvasView else { return }
+            switch g.state {
+            case .began, .changed: moveEraserCursor(to: g.location(in: canvas), in: canvas)
+            default: moveEraserCursor(to: nil, in: canvas)
+            }
+        }
+
+        private func moveEraserCursor(to point: CGPoint?, in canvas: PKCanvasView) {
+            guard eraserActive, let point else {
+                eraserCursor.isHidden = true
+                return
+            }
+            if eraserCursor.superview !== canvas { canvas.addSubview(eraserCursor) }
+            canvas.bringSubviewToFront(eraserCursor)
+            eraserCursor.center = point
+            eraserCursor.isHidden = false
+        }
+
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
-            parent.drawing = canvasView.drawing
+            guard !applyingBinding else { return }
+            let drawing = canvasView.drawing
+            lastSynced = drawing
+            if inUpdate {
+                DispatchQueue.main.async { [self] in
+                    parent.drawing = drawing
+                    parent.onChange()
+                }
+                return
+            }
+            parent.drawing = drawing
             parent.onChange()
         }
 
@@ -345,6 +588,46 @@ struct ScribbleCanvas: UIViewRepresentable {
             parent.onPencilDoubleTap()
         }
     }
+}
+
+/// Reports where a touch is on the canvas (nil when it lifts) without taking part in drawing.
+private final class TouchTracker: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    private let report: (CGPoint?, UITouch.TouchType?) -> Void
+
+    init(report: @escaping (CGPoint?, UITouch.TouchType?) -> Void) {
+        self.report = report
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        delegate = self
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let t = touches.first, let view { report(t.location(in: view), t.type) }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = touches.first, let view else { return }
+        // Every point since the last frame, so a fast swipe doesn't skip over small text.
+        for c in event.coalescedTouches(for: t) ?? [t] { report(c.location(in: view), t.type) }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { finish(event) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { finish(event) }
+
+    /// Never recognizes; it only watches touches.
+    private func finish(_ event: UIEvent) {
+        let active = event.allTouches?.contains { $0.phase != .ended && $0.phase != .cancelled } ?? false
+        if !active {
+            report(nil, nil)
+            state = .failed
+        }
+    }
+
+    /// Keeps receiving touches while PencilKit's drawing gesture runs.
+    func gestureRecognizer(_ g: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }
 
 // MARK: - Persistence

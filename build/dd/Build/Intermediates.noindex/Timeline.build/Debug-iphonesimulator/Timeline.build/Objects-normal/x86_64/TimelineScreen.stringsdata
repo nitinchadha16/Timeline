@@ -159,7 +159,7 @@
         "key": "Edit",
         "location": {
           "startingColumn": 28,
-          "startingLine": 418
+          "startingLine": 421
         }
       },
       {
@@ -167,7 +167,7 @@
         "key": "Mark Not Done",
         "location": {
           "startingColumn": 53,
-          "startingLine": 419
+          "startingLine": 422
         }
       },
       {
@@ -175,7 +175,7 @@
         "key": "Mark Done",
         "location": {
           "startingColumn": 71,
-          "startingLine": 419
+          "startingLine": 422
         }
       },
       {
@@ -183,7 +183,7 @@
         "key": "Move to Inbox",
         "location": {
           "startingColumn": 28,
-          "startingLine": 423
+          "startingLine": 426
         }
       },
       {
@@ -191,7 +191,7 @@
         "key": "Delete Series",
         "location": {
           "startingColumn": 69,
-          "startingLine": 425
+          "startingLine": 428
         }
       },
       {
@@ -199,7 +199,7 @@
         "key": "Delete",
         "location": {
           "startingColumn": 87,
-          "startingLine": 425
+          "startingLine": 428
         }
       },
       {
@@ -207,7 +207,7 @@
         "key": "Mark not done",
         "location": {
           "startingColumn": 44,
-          "startingLine": 486
+          "startingLine": 499
         }
       },
       {
@@ -215,7 +215,31 @@
         "key": "Mark done",
         "location": {
           "startingColumn": 62,
-          "startingLine": 486
+          "startingLine": 499
+        }
+      },
+      {
+        "comment": "",
+        "key": "Open %@",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 572
+        }
+      },
+      {
+        "comment": "",
+        "key": "Link",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 565
+        }
+      },
+      {
+        "comment": "",
+        "key": "Link %lld",
+        "location": {
+          "startingColumn": 55,
+          "startingLine": 565
         }
       },
       {
@@ -223,7 +247,7 @@
         "key": "%lld of %lld done",
         "location": {
           "startingColumn": 22,
-          "startingLine": 570
+          "startingLine": 604
         }
       },
       {
@@ -231,7 +255,7 @@
         "key": "NOW %@",
         "location": {
           "startingColumn": 18,
-          "startingLine": 587
+          "startingLine": 652
         }
       },
       {
@@ -239,7 +263,7 @@
         "key": "Free window",
         "location": {
           "startingColumn": 22,
-          "startingLine": 616
+          "startingLine": 681
         }
       },
       {
@@ -247,7 +271,7 @@
         "key": "%lld%%",
         "location": {
           "startingColumn": 18,
-          "startingLine": 647
+          "startingLine": 712
         }
       },
       {
@@ -255,7 +279,7 @@
         "key": "Daily progress",
         "location": {
           "startingColumn": 22,
-          "startingLine": 643
+          "startingLine": 708
         }
       },
       {
@@ -263,7 +287,7 @@
         "key": "%lld of %lld completed",
         "location": {
           "startingColumn": 22,
-          "startingLine": 644
+          "startingLine": 709
         }
       },
       {
@@ -271,7 +295,7 @@
         "key": "Date",
         "location": {
           "startingColumn": 20,
-          "startingLine": 664
+          "startingLine": 729
         }
       }
     ]

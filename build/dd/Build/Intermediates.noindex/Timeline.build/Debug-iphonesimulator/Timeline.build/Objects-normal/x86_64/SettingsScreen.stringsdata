@@ -7,7 +7,7 @@
         "key": "Close",
         "location": {
           "startingColumn": 37,
-          "startingLine": 94
+          "startingLine": 115
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "Settings",
         "location": {
           "startingColumn": 22,
-          "startingLine": 81
+          "startingLine": 102
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "Make Timeline yours",
         "location": {
           "startingColumn": 22,
-          "startingLine": 82
+          "startingLine": 103
         }
       },
       {
@@ -31,7 +31,7 @@
         "key": "Matches your device. Switches automatically with iOS Dark Mode.",
         "location": {
           "startingColumn": 20,
-          "startingLine": 112
+          "startingLine": 133
         }
       },
       {
@@ -39,7 +39,39 @@
         "key": "Always use the %@ theme.",
         "location": {
           "startingColumn": 20,
-          "startingLine": 113
+          "startingLine": 134
+        }
+      },
+      {
+        "comment": "",
+        "key": "Card colors",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 138
+        }
+      },
+      {
+        "comment": "",
+        "key": "Plays when a task's reminder arrives. Tap a sound to choose it, or ▶︎ to listen. The ring/silent switch and Focus still apply.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 181
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop %@",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 228
+        }
+      },
+      {
+        "comment": "",
+        "key": "Play %@",
+        "location": {
+          "startingColumn": 67,
+          "startingLine": 228
         }
       },
       {
@@ -47,7 +79,15 @@
         "key": "Version",
         "location": {
           "startingColumn": 22,
-          "startingLine": 156
+          "startingLine": 252
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ card colors",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 342
         }
       },
       {
@@ -55,7 +95,7 @@
         "key": "%@ appearance",
         "location": {
           "startingColumn": 29,
-          "startingLine": 239
+          "startingLine": 374
         }
       },
       {
@@ -63,7 +103,7 @@
         "key": "This sheet already has %lld tasks",
         "location": {
           "startingColumn": 29,
-          "startingLine": 299
+          "startingLine": 434
         }
       },
       {
@@ -71,7 +111,7 @@
         "key": "Stop syncing this device?",
         "location": {
           "startingColumn": 29,
-          "startingLine": 308
+          "startingLine": 443
         }
       },
       {
@@ -79,7 +119,7 @@
         "key": "Use the sheet’s tasks and notes here",
         "location": {
           "startingColumn": 20,
-          "startingLine": 302
+          "startingLine": 437
         }
       },
       {
@@ -87,7 +127,7 @@
         "key": "Merge with this device’s tasks and notes",
         "location": {
           "startingColumn": 20,
-          "startingLine": 303
+          "startingLine": 438
         }
       },
       {
@@ -95,7 +135,7 @@
         "key": "Cancel",
         "location": {
           "startingColumn": 20,
-          "startingLine": 304
+          "startingLine": 439
         }
       },
       {
@@ -103,7 +143,7 @@
         "key": "Choose “Use the sheet’s” when this device only has sample tasks. It replaces this device’s tasks and notes.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 306
+          "startingLine": 441
         }
       },
       {
@@ -111,7 +151,7 @@
         "key": "Disconnect",
         "location": {
           "startingColumn": 20,
-          "startingLine": 309
+          "startingLine": 444
         }
       },
       {
@@ -119,7 +159,7 @@
         "key": "Tasks and notes stay on this device and in the sheet.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 314
+          "startingLine": 449
         }
       },
       {
@@ -127,7 +167,7 @@
         "key": "Disconnect",
         "location": {
           "startingColumn": 24,
-          "startingLine": 339
+          "startingLine": 474
         }
       },
       {
@@ -135,7 +175,7 @@
         "key": "Sync now",
         "location": {
           "startingColumn": 27,
-          "startingLine": 334
+          "startingLine": 469
         }
       },
       {
@@ -143,7 +183,7 @@
         "key": "Keep tasks and notes in step across your iPhone, iPad and a browser through a Google Sheet you own. Free, with no account other than Google. Setup steps are in AppsScript/Code.gs.",
         "location": {
           "startingColumn": 18,
-          "startingLine": 374
+          "startingLine": 509
         }
       },
       {
@@ -151,7 +191,7 @@
         "key": "Connecting…",
         "location": {
           "startingColumn": 39,
-          "startingLine": 389
+          "startingLine": 524
         }
       },
       {
@@ -159,7 +199,7 @@
         "key": "Connect",
         "location": {
           "startingColumn": 57,
-          "startingLine": 389
+          "startingLine": 524
         }
       }
     ]

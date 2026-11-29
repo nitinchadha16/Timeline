@@ -1,3 +1,5 @@
+import AudioToolbox
+import AVFoundation
 import SwiftUI
 
 // MARK: - Settings model
@@ -27,18 +29,33 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 
 enum SettingsKey {
     static let appearance = "appearance"
+    /// Gap between the ruled lines behind the handwriting canvases, in points.
+    static let ruledLineSpacing = "ruledLineSpacing"
+    /// The palette of the stripe on task cards (`CardPalette`).
+    static let cardPalette = "cardPalette"
+    /// Earlier on/off switch for pastel stripes; read once to pick the starting palette.
+    static let pastelAccents = "pastelAccents"
     /// Offer handwriting input at all. When off, New Task is keyboard-only.
     static let handwritingEnabled = "handwritingEnabled"
     /// Only Apple Pencil draws on the canvas; fingers scroll.
     static let pencilOnly = "pencilOnly"
     /// "Refine Handwriting" in notes: turn handwritten lines into neat text.
     static let refineHandwriting = "refineHandwriting"
+    /// The wand in the note canvas toolbar: handwriting turns into text after a pause.
+    static let autoRefine = "autoRefine"
     /// Scan a Microsoft Teams calendar (camera or photo) to add meetings.
     static let calendarScan = "calendarScan"
     /// Notes start in keyboard mode instead of the canvas (default on iPhone).
     static let noteKeyboard = "noteKeyboard"
     /// Apps Script web app URL for Google Sheet sync (the token lives in the Keychain).
     static let syncURL = "syncURL"
+}
+
+extension CardPalette {
+    /// The palette before one was chosen: Pastel for anyone who had the old pastel switch on.
+    static var saved: CardPalette {
+        UserDefaults.standard.bool(forKey: SettingsKey.pastelAccents) ? .pastel : .category
+    }
 }
 
 // MARK: - Screen
@@ -53,6 +70,9 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKey.pencilOnly) private var pencilOnly = false
     @AppStorage(SettingsKey.refineHandwriting) private var refineHandwriting = true
     @AppStorage(SettingsKey.calendarScan) private var calendarScan = true
+    @AppStorage(SettingsKey.cardPalette) private var cardPalette: CardPalette = CardPalette.saved
+    @AppStorage(ReminderSound.key, store: ReminderSound.defaults) private var reminderSound: ReminderSound = .standard
+    @State private var soundPlayer = SoundPreview()
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
@@ -62,6 +82,7 @@ struct SettingsScreen: View {
                 header
                 appearanceCard
                 pencilCard
+                remindersCard
                 notesCard
                 SyncCard()
                 aboutCard
@@ -112,6 +133,19 @@ struct SettingsScreen: View {
                  ? "Matches your device. Switches automatically with iOS Dark Mode."
                  : "Always use the \(appearance.label.lowercased()) theme.")
                 .font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
+            Divider().overlay(Theme.hairline)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Card colors").font(Theme.body(15, 650)).foregroundStyle(Theme.textPrimary)
+                Text(cardPalette.detail + (cardPalette == .category ? "" : " Each task keeps its color."))
+                    .font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
+                ForEach(CardPalette.allCases) { palette in
+                    PaletteTile(palette: palette, selected: cardPalette == palette) {
+                        withAnimation(.snappy) { cardPalette = palette }
+                    }
+                }
+            }
         }
     }
 
@@ -134,13 +168,75 @@ struct SettingsScreen: View {
         }
     }
 
+    // MARK: Reminders
+
+    private var remindersCard: some View {
+        SettingsCard(title: "Reminder Sound", symbol: "speaker.wave.2.fill", tint: Theme.amber) {
+            VStack(spacing: 0) {
+                ForEach(Array(ReminderSound.allCases.enumerated()), id: \.element) { i, sound in
+                    if i > 0 { Divider().overlay(Theme.hairline) }
+                    soundRow(sound)
+                }
+            }
+            Text("Plays when a task's reminder arrives. Tap a sound to choose it, or ▶︎ to listen. The ring/silent switch and Focus still apply.")
+                .font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
+        }
+        .onChange(of: reminderSound) {
+            // Reminders already waiting get the new sound too.
+            Task { await TaskReminders.reschedule() }
+        }
+        .onDisappear { soundPlayer.stop() }
+    }
+
+    private func soundRow(_ sound: ReminderSound) -> some View {
+        let selected = reminderSound == sound
+        let playing = soundPlayer.playing == sound
+        return HStack(spacing: 12) {
+            Button {
+                withAnimation(.snappy) { reminderSound = sound }
+                soundPlayer.play(sound)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: sound.symbol)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(selected ? Theme.onViolet : Theme.textSecondary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(selected ? Theme.violetSoft : Theme.surface2))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(sound.label).font(Theme.body(15, 650)).foregroundStyle(Theme.textPrimary)
+                        Text(sound.detail).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                    }
+                    Spacer(minLength: 8)
+                    if selected {
+                        Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.violetSoft)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            Button {
+                playing ? soundPlayer.stop() : soundPlayer.play(sound)
+            } label: {
+                Image(systemName: playing ? "stop.fill" : "play.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Theme.violetSoft)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Theme.violet.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(playing ? "Stop \(sound.label)" : "Play \(sound.label)")
+        }
+        .padding(.vertical, 8)
+    }
+
     // MARK: Notes & scanning
 
     private var notesCard: some View {
         SettingsCard(title: "Notes & Scanning", symbol: "wand.and.stars", tint: Theme.violetSoft) {
             SettingsToggle(isOn: $refineHandwriting,
                            title: "Refine handwriting",
-                           detail: "In Notes, turn handwritten lines into neat handwriting-style text, in the same place and color. You can undo it right after.")
+                           detail: "In Notes, turn handwritten lines into neat handwriting-style text, in the same place and color. Switch it on or off with the wand in the canvas toolbar; you can undo it right after.")
             Divider().overlay(Theme.hairline)
             SettingsToggle(isOn: $calendarScan,
                            title: "Scan Teams calendar",
@@ -206,6 +302,45 @@ private struct SettingsToggle: View {
             }
         }
         .tint(Theme.violet)
+    }
+}
+
+/// A card-color choice: its stripes side by side, and its name.
+private struct PaletteTile: View {
+    var palette: CardPalette
+    var selected: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    if palette == .gradient {
+                        ForEach(0..<CardPalette.gradients.count, id: \.self) { i in
+                            let pair = CardPalette.gradients[i]
+                            Capsule().fill(LinearGradient(colors: [pair.0, pair.1], startPoint: .top, endPoint: .bottom))
+                                .frame(width: 5, height: 26)
+                        }
+                    } else {
+                        ForEach(0..<min(palette.colors.count, 8), id: \.self) { i in
+                            Capsule().fill(palette.colors[i]).frame(width: 5, height: 26)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 40)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface2))
+                Text(palette.label)
+                    .font(Theme.body(12, 700))
+                    .foregroundStyle(selected ? Theme.violetSoft : Theme.textSecondary)
+            }
+            .padding(6)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(selected ? Theme.violet : Theme.hairline, lineWidth: selected ? 2 : 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(palette.label) card colors")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -445,5 +580,39 @@ private struct SyncCard: View {
 
     private func cancelConnect() {
         sheetTaskCount = nil
+    }
+}
+
+/// Plays a reminder sound in Settings so it can be heard before choosing it.
+@Observable final class SoundPreview: NSObject, AVAudioPlayerDelegate {
+    private(set) var playing: ReminderSound?
+    @ObservationIgnored private var player: AVAudioPlayer?
+
+    func play(_ sound: ReminderSound) {
+        stop()
+        guard let name = sound.fileName,
+              let url = Bundle.main.url(forResource: name, withExtension: nil) else {
+            // The iOS default tone isn't available as a file; play the classic tri-tone.
+            AudioServicesPlaySystemSound(1007)
+            return
+        }
+        // Plays even with the silent switch on, so the preview is always heard.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        player = try? AVAudioPlayer(contentsOf: url)
+        player?.delegate = self
+        if player?.play() == true { playing = sound }
+    }
+
+    func stop() {
+        player?.stop()
+        player = nil
+        playing = nil
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            if self.player === player { self.stop() }
+        }
     }
 }

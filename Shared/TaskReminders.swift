@@ -2,10 +2,12 @@ import Foundation
 import UserNotifications
 
 /// Local notifications for task start times, plus the snooze actions shown when a
-/// reminder is long-pressed on the Lock Screen (Open / Remind in 1 hour / Remind me tomorrow).
+/// reminder is long-pressed on the Lock Screen (Mark as Completed / Open / Remind in 1 hour /
+/// Remind me tomorrow).
 nonisolated enum TaskReminders {
     static let categoryID = "TASK_REMINDER"
     static let openAction = "OPEN"
+    static let completeAction = "COMPLETE"
     static let snoozeHourAction = "SNOOZE_1H"
     static let snoozeTomorrowAction = "SNOOZE_TOMORROW"
 
@@ -22,13 +24,15 @@ nonisolated enum TaskReminders {
     static let allDayReminderHour = 9
 
     static func registerCategories() {
+        let complete = UNNotificationAction(identifier: completeAction, title: "Mark as Completed",
+                                            options: [], icon: .init(systemImageName: "checkmark.circle"))
         let open = UNNotificationAction(identifier: openAction, title: "Open",
                                         options: [.foreground], icon: .init(systemImageName: "arrow.up.forward.app"))
         let hour = UNNotificationAction(identifier: snoozeHourAction, title: "Remind in 1 hour",
                                         options: [], icon: .init(systemImageName: "clock.arrow.circlepath"))
         let tomorrow = UNNotificationAction(identifier: snoozeTomorrowAction, title: "Remind me tomorrow",
                                             options: [], icon: .init(systemImageName: "sunrise"))
-        let category = UNNotificationCategory(identifier: categoryID, actions: [open, hour, tomorrow],
+        let category = UNNotificationCategory(identifier: categoryID, actions: [complete, open, hour, tomorrow],
                                               intentIdentifiers: [], options: [])
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
@@ -70,6 +74,20 @@ nonisolated enum TaskReminders {
         let center = UNUserNotificationCenter.current()
         center.removeDeliveredNotifications(withIdentifiers: [id, snoozeID])
         center.removePendingNotificationRequests(withIdentifiers: [snoozeID])
+    }
+
+    // MARK: Complete
+
+    /// Ticks off the reminded occurrence without opening the app.
+    static func complete(taskID: UUID, dayKey: String) async {
+        var tasks = TaskRepository.load()
+        guard let i = tasks.firstIndex(where: { $0.id == taskID }) else { return }
+        let key = tasks[i].completionKey(for: DayKey.date(from: dayKey))
+        clear(taskID: taskID, dayKey: dayKey)
+        guard !tasks[i].completedKeys.contains(key) else { return }
+        tasks[i].completedKeys.insert(key)
+        TaskRepository.save(tasks)
+        await reschedule(tasks: tasks)
     }
 
     // MARK: Snooze
@@ -146,7 +164,7 @@ nonisolated enum TaskReminders {
             content.subtitle = "\(o.start.formatted(f)) – \(o.end.formatted(f))"
         }
         if !o.task.notes.isEmpty { content.body = o.task.notes }
-        content.sound = .default
+        content.sound = ReminderSound.current.notificationSound
         content.categoryIdentifier = categoryID
         content.threadIdentifier = "tasks"
         content.userInfo = [taskIDKey: o.task.id.uuidString, dayKeyKey: o.dayKey]
